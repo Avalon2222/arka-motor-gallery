@@ -6,7 +6,7 @@
 > **A glass pavilion, nine machines, one day of light.**
 > Situs showroom mobil mewah yang dijelajahi dengan gulir: masuk dari atrium, berjalan melewati tiga hall, lalu mengganti warna cat mobilnya langsung di tempat.
 
-**Demo:** https://avalon2222.github.io/arka-motor-gallery/ · [English](https://avalon2222.github.io/arka-motor-gallery/en/)
+**Demo:** https://arka.adfastones.com · [English](https://arka.adfastones.com/en/)
 
 ![Atrium Arka Motor Gallery](docs/screenshots/01-atrium.jpg)
 
