@@ -1,6 +1,7 @@
 import { COPY } from "@/content/copy";
 import type { Lang } from "@/content/site";
 import { Film } from "@/film/Film";
+import { Concierge } from "@/concierge/Concierge";
 import { Studio } from "@/studio/Studio";
 import { Boot } from "./Boot";
 import { Catalog } from "./Catalog";
@@ -28,6 +29,7 @@ export function Page({ lang }: { lang: Lang }) {
       </main>
       <Footer lang={lang} c={c} />
       <Studio lang={lang} c={c} />
+      <Concierge lang={lang} c={c} />
       <SmoothNav />
     </>
   );

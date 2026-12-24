@@ -2,12 +2,15 @@
 /** Keadaan bersama halaman: warna cat tiap mobil, daftar banding, dan mobil yang sedang dibuka di studio. */
 import { useSyncExternalStore } from "react";
 import { CARS, CAR_IDS, paintsOf } from "../content/cars.ts";
+import { DP_MAX, DP_MIN, TENORS, type Tenor } from "./finance.ts";
 
 export interface State {
   paint: Record<string, string>;
   compare: string[];
   studio: string | null;
   financeCar: string;
+  financeDp: number;
+  financeTenor: Tenor;
   visitCars: string[];
 }
 
@@ -18,6 +21,8 @@ const initial: State = {
   compare: [],
   studio: null,
   financeCar: CARS[0].id,
+  financeDp: 30,
+  financeTenor: 48,
   visitCars: [],
 };
 
@@ -72,6 +77,14 @@ export function openStudio(id: string | null): void {
 
 export function setFinanceCar(id: string): void {
   if (CAR_IDS.includes(id)) set({ financeCar: id });
+}
+
+/** Uang muka (persen) dan tenor (bulan) di simulasi. Nilai di luar pilihan diabaikan. */
+export function setFinancePlan(dp: number, tenor: number): void {
+  const patch: Partial<State> = {};
+  if (Number.isFinite(dp)) patch.financeDp = Math.min(Math.max(Math.round(dp / 5) * 5, DP_MIN), DP_MAX);
+  if ((TENORS as readonly number[]).includes(tenor)) patch.financeTenor = tenor as Tenor;
+  set(patch);
 }
 
 export function setVisitCars(ids: string[]): void {

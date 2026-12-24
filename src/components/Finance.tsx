@@ -1,18 +1,17 @@
 "use client";
-import { useState } from "react";
 import { CARS, carById } from "@/content/cars";
 import type { Copy } from "@/content/copy";
 import type { Lang } from "@/content/site";
-import { DP_MAX, DP_MIN, TENORS, simulate, type Tenor } from "@/lib/finance";
+import { DP_MAX, DP_MIN, TENORS, simulate } from "@/lib/finance";
 import { fmtNum, fmtPrice, fmtRupiah, fmtShort } from "@/lib/format";
-import { addVisitCar, setFinanceCar, useStore } from "@/lib/store";
+import { addVisitCar, setFinanceCar, setFinancePlan, useStore } from "@/lib/store";
 import { Still } from "./Catalog";
 
 export function Finance({ lang, c }: { lang: Lang; c: Copy }) {
   const id = useStore((s) => s.financeCar);
   const car = carById(id) ?? CARS[0];
-  const [dp, setDp] = useState(30);
-  const [tenor, setTenor] = useState<Tenor>(48);
+  const dp = useStore((s) => s.financeDp);
+  const tenor = useStore((s) => s.financeTenor);
   const plan = simulate(car.price * 1e9, dp, tenor);
 
   return (
@@ -38,7 +37,7 @@ export function Finance({ lang, c }: { lang: Lang; c: Copy }) {
             <span>
               {c.finance.dp} <b>{plan.dpPercent}%</b>
             </span>
-            <input type="range" min={DP_MIN} max={DP_MAX} step={5} value={dp} onChange={(event) => setDp(Number(event.target.value))} style={{ "--fill": `${((dp - DP_MIN) / (DP_MAX - DP_MIN)) * 100}%` } as React.CSSProperties} />
+            <input type="range" min={DP_MIN} max={DP_MAX} step={5} value={dp} onChange={(event) => setFinancePlan(Number(event.target.value), tenor)} style={{ "--fill": `${((dp - DP_MIN) / (DP_MAX - DP_MIN)) * 100}%` } as React.CSSProperties} />
             <span className="field__ends" aria-hidden="true">
               <i>{DP_MIN}%</i>
               <i>{DP_MAX}%</i>
@@ -48,8 +47,8 @@ export function Finance({ lang, c }: { lang: Lang; c: Copy }) {
             <span id="tenor-label">{c.finance.tenor}</span>
             <div className="seg seg--wide" role="group" aria-labelledby="tenor-label">
               {TENORS.map((months) => (
-                <button type="button" key={months} aria-pressed={tenor === months} onClick={() => setTenor(months)}>
-                  {months / 12} {c.finance.year}
+                <button type="button" key={months} aria-pressed={tenor === months} onClick={() => setFinancePlan(dp, months)}>
+                  {months / 12} {months === 12 ? c.finance.yearOne : c.finance.year}
                 </button>
               ))}
             </div>

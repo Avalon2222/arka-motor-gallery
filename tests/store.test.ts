@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { paintsOf } from "../src/content/cars.ts";
-import { MAX_COMPARE, addVisitCar, getState, openStudio, setCompare, setPaint, setVisitCars, subscribe, toggleCompare } from "../src/lib/store.ts";
+import { MAX_COMPARE, addVisitCar, getState, openStudio, setCompare, setFinancePlan, setPaint, setVisitCars, subscribe, toggleCompare } from "../src/lib/store.ts";
 
 test("tiap mobil mulai dengan warna pertamanya", () => {
   const { paint } = getState();
@@ -52,4 +52,18 @@ test("kunjungan memuat paling banyak tiga mobil tanpa kembar", () => {
   const { visitCars } = getState();
   assert.equal(visitCars.length, 3);
   assert.equal(new Set(visitCars).size, 3);
+});
+
+test("uang muka dan tenor simulasi dijaga di rentang yang tersedia", () => {
+  setFinancePlan(40, 36);
+  assert.deepEqual([getState().financeDp, getState().financeTenor], [40, 36]);
+  setFinancePlan(5, 36);
+  assert.equal(getState().financeDp, 20);
+  setFinancePlan(95, 36);
+  assert.equal(getState().financeDp, 70);
+  setFinancePlan(33, 36);
+  assert.equal(getState().financeDp, 35, "dibulatkan ke kelipatan lima seperti penggesernya");
+  setFinancePlan(30, 7);
+  assert.equal(getState().financeTenor, 36, "tenor di luar pilihan diabaikan");
+  setFinancePlan(30, 48);
 });
