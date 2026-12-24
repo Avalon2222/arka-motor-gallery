@@ -37,6 +37,8 @@ export interface Reply {
   chips?: string[];
   /** Cat yang langsung dipasang, supaya kartunya ikut berganti warna. */
   apply?: { car: string; paint: string };
+  /** Jawaban disusun layanan AI dari lembar fakta galeri, bukan oleh mesin jawaban ini. */
+  ai?: boolean;
   /** Pertanyaannya tidak dikenali. */
   fallback?: boolean;
 }

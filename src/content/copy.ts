@@ -217,6 +217,7 @@ const id = {
     openLabel: "Buka concierge Arka: tanya soal mobil, warna, cicilan, dan kunjungan",
     title: "Concierge Arka",
     status: "Menjawab dari data galeri ini",
+    ai: "Dijawab AI dari data galeri",
     teaser: "Cari mobil yang pas? Tanya saya soal harga, warna, atau cicilan.",
     teaserClose: "Tutup sapaan",
     placeholder: "Tulis pertanyaan Anda",
@@ -227,6 +228,7 @@ const id = {
     log: "Percakapan dengan concierge",
     you: "Anda",
     note: "Situs konsep. Jawaban disusun dari data galeri, bukan penawaran.",
+    noteAi: "Situs konsep, bukan penawaran. Pertanyaan di luar data galeri dikirim ke layanan AI.",
   },
   staticNote: "Versi ringan ditampilkan karena perangkat ini meminta animasi dikurangi atau tidak mendukung grafis 3D.",
 };
@@ -450,6 +452,7 @@ const en: Copy = {
     openLabel: "Open the Arka concierge: ask about cars, colours, instalments and visits",
     title: "Arka Concierge",
     status: "Answers from this gallery's data",
+    ai: "AI answer from the gallery's data",
     teaser: "Looking for the right car? Ask me about prices, colours or instalments.",
     teaserClose: "Dismiss greeting",
     placeholder: "Type your question",
@@ -460,6 +463,7 @@ const en: Copy = {
     log: "Conversation with the concierge",
     you: "You",
     note: "Concept site. Answers come from the gallery's data and are not an offer.",
+    noteAi: "Concept site, not an offer. Questions beyond the gallery's data are sent to an AI service.",
   },
   staticNote: "A lighter version is shown because this device asks for reduced motion or does not support 3D graphics.",
 };

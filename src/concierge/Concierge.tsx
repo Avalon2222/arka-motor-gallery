@@ -10,6 +10,7 @@ import { BASE, type Lang } from "@/content/site";
 import { fmtPrice } from "@/lib/format";
 import { goToHash } from "@/lib/nav";
 import { addVisitCar, getState, openStudio, setCompare, setFinanceCar, setFinancePlan, setPaint, useStore } from "@/lib/store";
+import { askAi, turnsOf } from "./ai";
 import { EMPTY, answer, welcome, type Action, type Ctx, type Reply } from "./brain";
 
 type Msg = { id: number; from: "user"; text: string } | { id: number; from: "bot"; reply: Reply };
@@ -18,6 +19,8 @@ const KEY = "arka:concierge:1";
 const TEASED = "arka:concierge:teased";
 const MAX_KEEP = 40;
 const MAX_INPUT = 240;
+/** Alamat layanan AI concierge. Kosong berarti semua jawaban datang dari data galeri. */
+const AI_URL = process.env.NEXT_PUBLIC_CONCIERGE_AI ?? "";
 
 /** Gelembung percakapan berisi mobil sport tampak depan. */
 export function ChatMark({ size = 30 }: { size?: number }) {
@@ -78,6 +81,7 @@ function Bubble({ reply, last, onAction, onChip, onOpen }: { reply: Reply; last:
             <Rich text={line} />
           </p>
         ))}
+        {reply.ai && <p className="cg-bubble__ai">{c.concierge.ai}</p>}
       </div>
       {reply.table && (
         <div className="cg-table" style={{ "--cols": reply.table.head.length } as React.CSSProperties}>
@@ -147,6 +151,8 @@ export function Concierge({ lang, c }: { lang: Lang; c: Copy }) {
   const seq = useRef(0);
   const ready = useRef(false);
   const timer = useRef<number | null>(null);
+  const asking = useRef<AbortController | null>(null);
+  const log = useRef<Msg[]>([]);
   const list = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLInputElement>(null);
   const panel = useRef<HTMLElement>(null);
@@ -168,6 +174,7 @@ export function Concierge({ lang, c }: { lang: Lang; c: Copy }) {
   }, []);
 
   useEffect(() => {
+    log.current = msgs;
     if (!ready.current) return;
     try {
       window.sessionStorage.setItem(KEY, JSON.stringify({ msgs: msgs.slice(-MAX_KEEP), ctx: ctx.current }));
@@ -203,18 +210,33 @@ export function Concierge({ lang, c }: { lang: Lang; c: Copy }) {
   const send = useCallback(
     (raw: string) => {
       const text = raw.trim().slice(0, MAX_INPUT);
-      if (!text || timer.current !== null) return;
+      if (!text || timer.current !== null || asking.current !== null) return;
       const out = answer(text, lang, ctx.current);
+      const turns = turnsOf(log.current.slice(-5), text);
       setMsgs((old) => [...old, { id: seq.current++, from: "user", text }]);
       setDraft("");
       setTyping(true);
+      const say = (reply: Reply) => {
+        ctx.current = out.ctx;
+        if (reply.apply) setPaint(reply.apply.car, reply.apply.paint);
+        setTyping(false);
+        setMsgs((old) => [...old, { id: seq.current++, from: "bot", reply }]);
+      };
+      // Yang tidak terjawab dari data galeri diteruskan ke layanan AI; bila gagal, jawaban lokal yang tampil.
+      if (out.reply.fallback && AI_URL) {
+        const control = new AbortController();
+        asking.current = control;
+        void askAi(AI_URL, out.reply.lang, turns, control.signal).then((lines) => {
+          if (asking.current !== control) return;
+          asking.current = null;
+          say(lines ? { lang: out.reply.lang, text: lines, chips: out.reply.chips, ai: true } : out.reply);
+        });
+        return;
+      }
       const wait = 380 + Math.min(520, out.reply.text.join(" ").length * 2);
       timer.current = window.setTimeout(() => {
         timer.current = null;
-        ctx.current = out.ctx;
-        if (out.reply.apply) setPaint(out.reply.apply.car, out.reply.apply.paint);
-        setTyping(false);
-        setMsgs((old) => [...old, { id: seq.current++, from: "bot", reply: out.reply }]);
+        say(out.reply);
       }, wait);
     },
     [lang],
@@ -223,6 +245,8 @@ export function Concierge({ lang, c }: { lang: Lang; c: Copy }) {
   const reset = useCallback(() => {
     if (timer.current !== null) window.clearTimeout(timer.current);
     timer.current = null;
+    asking.current?.abort();
+    asking.current = null;
     ctx.current = EMPTY;
     setTyping(false);
     setMsgs([{ id: seq.current++, from: "bot", reply: welcome(lang) }]);
@@ -460,7 +484,7 @@ export function Concierge({ lang, c }: { lang: Lang; c: Copy }) {
             </svg>
           </button>
         </form>
-        <p className="cg__note">{c.concierge.note}</p>
+        <p className="cg__note">{AI_URL ? c.concierge.noteAi : c.concierge.note}</p>
       </section>
     </>
   );

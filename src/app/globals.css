@@ -3962,6 +3962,16 @@ input[type="range"]::-moz-range-thumb {
   margin-top: 8px;
 }
 
+.cg-bubble .cg-bubble__ai {
+  margin-top: 9px;
+  color: var(--brass-2);
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+
 .cg-bubble strong {
   font-weight: 600;
   color: #efd9ad;
