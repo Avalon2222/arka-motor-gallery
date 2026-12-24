@@ -6,7 +6,7 @@ import { CARS, HALLS, PAINT } from "../content/cars.ts";
 import { Painter, type PaintState, type TexInfo } from "./gl.ts";
 import { SWEEP_MS, sweepState, type Sweep } from "./paints.ts";
 import { glideTo, jumpScroll } from "../lib/glide.ts";
-import { activeStop, atriumRows, buildStops, compose, easeInOut, presence, restOf, type Dims, type Env, type Frame, type Rect, type Script } from "./timeline.ts";
+import { activeStop, buildStops, compose, easeInOut, frontRow, presence, restOf, type Dims, type Env, type Frame, type Script } from "./timeline.ts";
 
 export const SCRIPT: Script = { stops: buildStops(HALLS), halls: HALLS };
 export const LAST = SCRIPT.stops.length - 1;
@@ -46,13 +46,10 @@ export class Engine {
   private topH = 1;
   private uiH = 1;
   private inset = 0;
-  private weights: [number, number, number] = [1, 1, 1];
-  private weightGoal: [number, number, number] = [1, 1, 1];
   private pointer: [number, number] = [0, 0];
   private pointerGoal: [number, number] = [0, 0];
   private sweeps = new Map<string, Sweep>();
   private overlays: HTMLElement[] = [];
-  private labels: HTMLElement[][] = [];
   private railDots: HTMLElement[] = [];
   private cleanup: (() => void)[] = [];
   private shown = new Set<string>();
@@ -64,9 +61,6 @@ export class Engine {
       this.dirty = true;
     });
     this.overlays = Array.from(o.ui.querySelectorAll<HTMLElement>("[data-stop]"));
-    HALLS.forEach((_, h) => {
-      this.labels[h] = Array.from(o.ui.querySelectorAll<HTMLElement>(`[data-panel^="${h}-"]`));
-    });
     this.railDots = Array.from(o.ui.querySelectorAll<HTMLElement>("[data-rail]"));
     for (const car of CARS) this.sweeps.set(car.id, { from: o.getPaint(car.id), to: o.getPaint(car.id), start: -1e9 });
 
@@ -214,10 +208,6 @@ export class Engine {
     this.dirty = true;
   }
 
-  setHover(index: number | null): void {
-    this.weightGoal = index === null ? [1, 1, 1] : ([0, 1, 2].map((i) => (i === index ? 1.5 : 0.75)) as [number, number, number]);
-  }
-
   /** Warna cat berubah: sapukan bila mobilnya sedang terlihat, langsung ganti bila tidak. */
   paintChanged(id: string, slug: string): void {
     const sweep = this.sweeps.get(id);
@@ -254,13 +244,6 @@ export class Engine {
       this.u = this.target;
       moving = true;
     }
-    for (let i = 0; i < 3; i++) {
-      const d = this.weightGoal[i] - this.weights[i];
-      if (Math.abs(d) > 0.001) {
-        this.weights[i] += d * (1 - Math.exp(-dt / 0.14));
-        moving = true;
-      }
-    }
     for (let i = 0; i < 2; i++) {
       const d = this.pointerGoal[i] - this.pointer[i];
       if (Math.abs(d) > 0.002) {
@@ -275,7 +258,6 @@ export class Engine {
   };
 
   private render(now: number): void {
-    const sum = this.weights[0] + this.weights[1] + this.weights[2];
     const env: Env = {
       W: this.W,
       H: this.H,
@@ -284,8 +266,7 @@ export class Engine {
       portrait: this.o.portrait,
       topH: this.topH,
       dims: this.dims,
-      weights: [(this.weights[0] * 3) / sum, (this.weights[1] * 3) / sum, (this.weights[2] * 3) / sum],
-      rows: atriumRows(this.o.portrait),
+      row: frontRow(this.o.portrait),
     };
     const frame = compose(this.u, env, SCRIPT);
     let layers = frame.layers;
@@ -334,18 +315,6 @@ export class Engine {
       const usable = p > 0.6;
       if (el.inert === usable) el.inert = !usable;
     }
-    HALLS.forEach((_, h) => {
-      const list = this.labels[h];
-      const panels = frame.panels && frame.panels.hall === h ? frame.panels : old?.panels && old.panels.hall === h ? old.panels : null;
-      list.forEach((el, i) => {
-        if (!panels) return;
-        const rect: Rect = panels.rects[i];
-        el.style.transform = `translate3d(${rect.x.toFixed(1)}px, ${rect.y.toFixed(1)}px, 0)`;
-        el.style.width = `${rect.w.toFixed(1)}px`;
-        el.style.height = `${rect.h.toFixed(1)}px`;
-      });
-    });
-
     const active = activeStop(this.u, LAST);
     if (active !== this.active) {
       this.active = active;

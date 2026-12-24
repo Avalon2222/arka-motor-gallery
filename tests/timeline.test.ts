@@ -5,12 +5,10 @@ import {
   HOLD,
   SETTLE,
   activeStop,
-  atriumRows,
-  bleed,
   buildStops,
   compose,
   cover,
-  panelRects,
+  frontRow,
   phaseOf,
   presence,
   resolve,
@@ -33,7 +31,7 @@ function env(W: number, H: number, portrait: boolean, uiH = H): Env {
     const meta = PAINT[tex === "outro" ? "outro-b" : tex];
     return portrait ? { w: meta.mw, h: meta.mh, box: meta.mbox } : { w: meta.w, h: meta.h, box: meta.box };
   };
-  return { W, H, uiH, inset: 64, portrait, topH: Math.round(uiH * 0.58), dims, weights: [1, 1, 1], rows: atriumRows(portrait) };
+  return { W, H, uiH, inset: 64, portrait, topH: Math.round(uiH * 0.58), dims, row: frontRow(portrait) };
 }
 
 const SCREENS: [string, Env][] = [
@@ -54,13 +52,17 @@ function covers(layer: Layer, dims: Dims): boolean {
   return layer.cam.cu - halfU >= -eps && layer.cam.cu + halfU <= 1 + eps && layer.cam.cv - halfV >= -eps && layer.cam.cv + halfV <= 1 + eps;
 }
 
-test("susunan perhentian: atrium, tiga hall dengan tiga mobil, lalu penutup", () => {
+test("susunan perhentian: atrium, sembilan mobil hall demi hall, lalu penutup", () => {
   const kinds = SCRIPT.stops.map((s) => s.kind);
-  assert.equal(SCRIPT.stops.length, 14);
-  assert.deepEqual(kinds, ["hero", "hall", "car", "car", "car", "hall", "car", "car", "car", "hall", "car", "car", "car", "outro"]);
+  assert.equal(SCRIPT.stops.length, 11);
+  assert.deepEqual(kinds, ["hero", ...Array(9).fill("car"), "outro"]);
   assert.deepEqual(
     SCRIPT.stops.filter((s) => s.kind === "car").map((s) => s.tex),
     HALLS.flatMap((h) => h.cars),
+  );
+  assert.deepEqual(
+    SCRIPT.stops.filter((s) => s.kind === "car").map((s) => `${s.hall}-${s.slot}`),
+    ["0-0", "0-1", "0-2", "1-0", "1-1", "1-2", "2-0", "2-1", "2-2"],
   );
 });
 
@@ -123,49 +125,52 @@ for (const [name, e] of SCREENS) {
   test(`${name}: tiap perhentian menampilkan gambar yang benar`, () => {
     SCRIPT.stops.forEach((stop, k) => {
       const frame = compose(restOf(k), e, SCRIPT);
-      const drawn = frame.layers.map((l) => l.tex);
-      if (stop.kind === "hall") {
-        assert.deepEqual([...drawn].sort(), [...HALLS[stop.hall].cars].sort());
-        assert.equal(frame.panels?.hall, stop.hall);
-        assert.equal(frame.panels?.rects.length, 3);
-      } else {
-        assert.deepEqual(drawn, [stop.tex]);
-        assert.equal(frame.panels, null);
-      }
+      assert.deepEqual(
+        frame.layers.map((l) => l.tex),
+        [stop.tex],
+      );
     });
+  });
+
+  test(`${name}: kamera hanya maju sekali, sesudah itu tiap mobil diam di bingkainya`, () => {
+    // pembuka: skala atrium naik terus sampai mobil pertama mengambil alih
+    let before = 0;
+    for (let u = 0; u < SETTLE; u += 0.02) {
+      const atrium = compose(u, e, SCRIPT).layers[0];
+      assert.equal(atrium.tex, "atrium");
+      assert.ok(atrium.cam.scale >= before - 1e-9, `atrium mundur di u=${u.toFixed(2)}`);
+      before = atrium.cam.scale;
+    }
+    assert.ok(before > compose(0, e, SCRIPT).layers[0].cam.scale * 1.15);
+    // sesudahnya: kamera tiap mobil sama persis di mana pun ia terlihat
+    const rest = new Map<string, Layer>();
+    SCRIPT.stops.forEach((stop, k) => {
+      if (stop.kind !== "hero") rest.set(stop.tex, compose(restOf(k), e, SCRIPT).layers[0]);
+    });
+    for (let u = SETTLE; u <= LAST; u += 0.02) {
+      for (const layer of compose(u, e, SCRIPT).layers) {
+        const still = rest.get(layer.tex);
+        if (!still) continue;
+        assert.deepEqual(layer.cam, still.cam, `${layer.tex} bergerak di u=${u.toFixed(2)}`);
+        assert.deepEqual(layer.rect, still.rect);
+      }
+    }
   });
 }
 
-test("tiga panel hall mengisi lebar layar, dan panel yang disorot melebar", () => {
+test("pembuka larut ke mobil pertama, tanpa sapuan", () => {
   const e = env(1440, 900, false);
-  const even = panelRects(e);
-  assert.ok(Math.abs(even[2].x + even[2].w - e.W) < 1e-6);
-  assert.ok(Math.abs(even[0].w - even[1].w) < 1e-6);
-  const hovered = panelRects({ ...e, weights: [0.84, 1.32, 0.84] });
-  assert.ok(hovered[1].w > even[1].w);
-  assert.ok(Math.abs(hovered[2].x + hovered[2].w - e.W) < 1e-6);
-});
-
-test("di layar tegak, tiga pita berada di antara header dan batas antarmuka", () => {
-  const e = env(390, 764, true, 664);
-  const bands = panelRects(e);
-  assert.equal(bands[0].y, e.inset);
-  assert.ok(Math.abs(bands[2].y + bands[2].h - e.uiH) < 1e-6);
-  assert.ok(Math.abs(bands[0].h - bands[2].h) < 1e-6);
-});
-
-test("pita teratas diteruskan ke balik header, pita terbawah sampai tepi panggung", () => {
-  const e = env(390, 764, true, 664);
-  const bands = panelRects(e);
-  const dims = e.dims(HALLS[0].cars[0]);
-  const cam = resolve({ cu: 0.5, cv: 0.6, scale: cover(bands[0], dims) }, bands[0], dims);
-  const top = bleed(e, bands[0], cam, dims, 0);
-  assert.equal(top.rect.y, 0);
-  assert.ok(Math.abs(top.rect.y + top.rect.h - (bands[0].y + bands[0].h)) < 1e-6);
-  const bottom = bleed(e, bands[2], cam, dims, 2);
-  assert.ok(Math.abs(bottom.rect.y + bottom.rect.h - e.H) < 1e-6);
-  assert.deepEqual(bleed(e, bands[1], cam, dims, 1).rect, bands[1]);
-  assert.deepEqual(bleed(env(1440, 900, false), bands[0], cam, dims, 0).rect, bands[0]);
+  const frame = compose((HOLD + SETTLE) / 2 + 0.15, e, SCRIPT);
+  assert.deepEqual(
+    frame.layers.map((l) => l.tex),
+    ["atrium", SCRIPT.stops[1].tex],
+  );
+  assert.equal(frame.layers[1].wipe, null);
+  assert.ok(frame.layers[1].alpha > 0 && frame.layers[1].alpha < 1);
+  // di layar tegak foto mobil hanya menutup bagian atas, jadi atrium di bawahnya digelapkan
+  const tall = compose(SETTLE - 0.001, env(390, 844, true), SCRIPT);
+  assert.ok(tall.layers[0].shade > 0.99);
+  assert.ok(tall.layers[1].alpha > 0.99);
 });
 
 test("mobil berganti lewat sapuan, bukan potongan mendadak", () => {
@@ -176,6 +181,20 @@ test("mobil berganti lewat sapuan, bukan potongan mendadak", () => {
   assert.equal(frame.layers[1].tex, SCRIPT.stops[3].tex);
   const wipe = frame.layers[1].wipe;
   assert.ok(wipe !== null && wipe > 0.3 && wipe < 0.7);
+});
+
+test("di dalam hall sapuan selebar badan mobil, saat pindah hall selebar layar", () => {
+  const e = env(1440, 900, false);
+  SCRIPT.stops.forEach((stop, k) => {
+    const next = SCRIPT.stops[k + 1];
+    if (stop.kind !== "car" || next?.kind !== "car") return;
+    const incoming = compose(k + (HOLD + SETTLE) / 2, e, SCRIPT).layers[1];
+    if (stop.hall === next.hall) {
+      assert.ok(incoming.span[0] > 0.05 && incoming.span[1] <= 1.02, `${next.tex}: ${incoming.span}`);
+    } else {
+      assert.deepEqual(incoming.span, [0, 1]);
+    }
+  });
 });
 
 test("badan mobil selalu berada di dalam layar pada perhentiannya", () => {

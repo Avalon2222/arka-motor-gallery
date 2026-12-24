@@ -7,7 +7,7 @@ import type { Copy } from "@/content/copy";
 import { asset, BASE, type Lang } from "@/content/site";
 import { fmtPrice } from "@/lib/format";
 import { setFilm } from "@/lib/nav";
-import { headline, teaser } from "@/lib/specs";
+import { headline } from "@/lib/specs";
 import { addVisitCar, getState, openStudio, subscribe, useStore } from "@/lib/store";
 import { Engine, LAST, SCRIPT } from "./engine";
 
@@ -88,7 +88,7 @@ export function Film({ lang, c }: { lang: Lang; c: Copy }) {
   if (mode === "static") return <StaticFilm lang={lang} c={c} />;
 
   const stops = SCRIPT.stops;
-  const firstOfHall = (h: number) => stops.findIndex((stop) => stop.kind === "hall" && stop.hall === h);
+  const firstOfHall = (h: number) => stops.findIndex((stop) => stop.kind === "car" && stop.hall === h);
   const go = (stop: number) => engine.current?.goTo(stop);
 
   return (
@@ -121,54 +121,6 @@ export function Film({ lang, c }: { lang: Lang; c: Copy }) {
                   <p className="scrollhint" data-hint aria-hidden="true">
                     <span>{c.hero.hint}</span>
                   </p>
-                </div>
-              );
-            }
-            if (stop.kind === "hall") {
-              const hall = HALLS[stop.hall];
-              return (
-                <div className="ov ov--hall" data-stop={k} key={k} style={{ visibility: "hidden", opacity: 0 }}>
-                  <header className="hallhead">
-                    <p className="eyebrow">
-                      {c.hall.word} {hall.numeral}
-                    </p>
-                    <h2 className="hallhead__name">{hall.name[lang]}</h2>
-                    <p className="hallhead__line">{hall.line[lang]}</p>
-                    <p className="hallhint">
-                      <span className="only-fine">{c.hall.hintDesktop}</span>
-                      <span className="only-coarse">{c.hall.hintTouch}</span>
-                    </p>
-                  </header>
-                  <p className="stamp">
-                    {hall.time[lang]}
-                    <span>{hall.material[lang]}</span>
-                  </p>
-                  {hall.cars.map((id, i) => {
-                    const car = carById(id)!;
-                    return (
-                      <button
-                        type="button"
-                        className="panel"
-                        key={id}
-                        data-panel={`${stop.hall}-${i}`}
-                        onClick={() => go(k + 1 + i)}
-                        onPointerEnter={(event) => event.pointerType !== "touch" && engine.current?.setHover(i)}
-                        onPointerLeave={() => engine.current?.setHover(null)}
-                        onFocus={() => engine.current?.setHover(i)}
-                        onBlur={() => engine.current?.setHover(null)}
-                      >
-                        <span className="panel__no">0{i + 1}</span>
-                        <span className="panel__text">
-                          <span className="panel__marque">{car.marque}</span>
-                          <span className="panel__model">{car.model}</span>
-                          <span className="panel__spec">{teaser(car, c, lang)}</span>
-                        </span>
-                        <span className="panel__go">
-                          {c.hall.open} <i aria-hidden="true">→</i>
-                        </span>
-                      </button>
-                    );
-                  })}
                 </div>
               );
             }
@@ -220,7 +172,17 @@ function CarStop({ k, car, slot, lang, c, live }: { k: number; car: Car; slot: n
   const hall = hallOf(car);
   const figs = headline(car, c);
   return (
-    <article className="ov ov--car" data-stop={k} style={{ visibility: "hidden", opacity: 0 }}>
+    <article className="ov ov--car" data-stop={k} data-chapter={slot === 0 ? "1" : undefined} style={{ visibility: "hidden", opacity: 0 }}>
+      {slot === 0 && (
+        <div className="chapter">
+          <p className="eyebrow">
+            {c.hall.word} {hall.numeral} · {hall.time[lang]}
+          </p>
+          <p className="chapter__name">{hall.name[lang]}</p>
+          <p className="chapter__line">{hall.line[lang]}</p>
+          <p className="chapter__material">{hall.material[lang]}</p>
+        </div>
+      )}
       <div className="plate">
         <p className="eyebrow plate__eyebrow">
           <span>

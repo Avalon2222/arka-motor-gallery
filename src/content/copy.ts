@@ -28,10 +28,6 @@ const id = {
   rail: { atrium: "Atrium", outro: "Penutup", label: "Bagian film" },
   hall: {
     word: "Hall",
-    pick: "Pilih mobil",
-    open: "Lihat",
-    hintDesktop: "Arahkan kursor untuk melihat lebih lebar, klik untuk mendekat.",
-    hintTouch: "Ketuk salah satu, atau lanjut gulir.",
   },
   car: {
     of: "dari",
@@ -140,6 +136,7 @@ const id = {
     tenor: "Tenor",
     months: "bulan",
     year: "tahun",
+    yearOne: "tahun",
     rate: "Bunga flat per tahun",
     price: "Harga ilustrasi",
     dpAmount: "Uang muka",
@@ -215,6 +212,22 @@ const id = {
   spec: {
     note: "Spesifikasi mengacu pada data pabrikan dan media otomotif untuk pasar global, dan dapat berbeda per negara serta tahun model.",
   },
+  concierge: {
+    open: "Tanya Arka",
+    openLabel: "Buka concierge Arka: tanya soal mobil, warna, cicilan, dan kunjungan",
+    title: "Concierge Arka",
+    status: "Menjawab dari data galeri ini",
+    teaser: "Cari mobil yang pas? Tanya saya soal harga, warna, atau cicilan.",
+    teaserClose: "Tutup sapaan",
+    placeholder: "Tulis pertanyaan Anda",
+    send: "Kirim",
+    close: "Tutup concierge",
+    reset: "Mulai percakapan baru",
+    typing: "Concierge sedang mengetik",
+    log: "Percakapan dengan concierge",
+    you: "Anda",
+    note: "Situs konsep. Jawaban disusun dari data galeri, bukan penawaran.",
+  },
   staticNote: "Versi ringan ditampilkan karena perangkat ini meminta animasi dikurangi atau tidak mendukung grafis 3D.",
 };
 
@@ -248,10 +261,6 @@ const en: Copy = {
   rail: { atrium: "Atrium", outro: "Closing", label: "Film sections" },
   hall: {
     word: "Hall",
-    pick: "Choose a car",
-    open: "View",
-    hintDesktop: "Hover to see wider, click to step closer.",
-    hintTouch: "Tap one, or keep scrolling.",
   },
   car: {
     of: "of",
@@ -360,6 +369,7 @@ const en: Copy = {
     tenor: "Term",
     months: "months",
     year: "years",
+    yearOne: "year",
     rate: "Flat rate per year",
     price: "Illustrative price",
     dpAmount: "Down payment",
@@ -434,6 +444,22 @@ const en: Copy = {
   },
   spec: {
     note: "Specifications follow manufacturer data and motoring press for global markets, and can differ by country and model year.",
+  },
+  concierge: {
+    open: "Ask Arka",
+    openLabel: "Open the Arka concierge: ask about cars, colours, instalments and visits",
+    title: "Arka Concierge",
+    status: "Answers from this gallery's data",
+    teaser: "Looking for the right car? Ask me about prices, colours or instalments.",
+    teaserClose: "Dismiss greeting",
+    placeholder: "Type your question",
+    send: "Send",
+    close: "Close concierge",
+    reset: "Start a new conversation",
+    typing: "The concierge is typing",
+    log: "Conversation with the concierge",
+    you: "You",
+    note: "Concept site. Answers come from the gallery's data and are not an offer.",
   },
   staticNote: "A lighter version is shown because this device asks for reduced motion or does not support 3D graphics.",
 };
