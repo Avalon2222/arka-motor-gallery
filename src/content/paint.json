@@ -1,0 +1,766 @@
+{
+ "ferrari-296-gtb": {
+  "w": 2220,
+  "h": 1792,
+  "mw": 1080,
+  "mh": 1440,
+  "a": 0.0163,
+  "k": 1.48,
+  "box": [
+   0.3892,
+   0.4872,
+   0.5437,
+   0.2467
+  ],
+  "mbox": [
+   0.0513,
+   0.4872,
+   0.8981,
+   0.2467
+  ],
+  "paints": [
+   {
+    "slug": "giallo-modena",
+    "name": "Giallo Modena",
+    "hex": "#f3c300",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.639,
+    "neutral": 0.35,
+    "gloss": 1.0
+   },
+   {
+    "slug": "rosso-corsa",
+    "name": "Rosso Corsa",
+    "hex": null,
+    "source": true,
+    "finish": "gloss",
+    "lift": 0,
+    "neutral": 0,
+    "gloss": 1
+   },
+   {
+    "slug": "blu-corsa",
+    "name": "Blu Corsa",
+    "hex": "#1b3ea6",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.071,
+    "neutral": 0.35,
+    "gloss": 1.0
+   },
+   {
+    "slug": "bianco-avus",
+    "name": "Bianco Avus",
+    "hex": "#efeee8",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.9,
+    "neutral": 0.6,
+    "gloss": 1.0
+   },
+   {
+    "slug": "verde-british",
+    "name": "Verde British",
+    "hex": "#1d4a35",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.06,
+    "neutral": 0.35,
+    "gloss": 1.0
+   },
+   {
+    "slug": "nero-daytona",
+    "name": "Nero Daytona",
+    "hex": "#0b0b0d",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.004,
+    "neutral": 0.85,
+    "gloss": 0.92
+   }
+  ]
+ },
+ "lamborghini-revuelto": {
+  "w": 2220,
+  "h": 1792,
+  "mw": 1080,
+  "mh": 1440,
+  "a": 0.0061,
+  "k": 1.674,
+  "box": [
+   0.3991,
+   0.4905,
+   0.5329,
+   0.2388
+  ],
+  "mbox": [
+   0.0603,
+   0.4905,
+   0.8802,
+   0.2388
+  ],
+  "paints": [
+   {
+    "slug": "verde-selvans",
+    "name": "Verde Selvans",
+    "hex": "#6aa51d",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.331,
+    "neutral": 0.35,
+    "gloss": 1.0
+   },
+   {
+    "slug": "rosso-mars",
+    "name": "Rosso Mars",
+    "hex": null,
+    "source": true,
+    "finish": "gloss",
+    "lift": 0,
+    "neutral": 0,
+    "gloss": 1
+   },
+   {
+    "slug": "giallo-auge",
+    "name": "Giallo Auge",
+    "hex": "#f4c116",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.632,
+    "neutral": 0.35,
+    "gloss": 1.0
+   },
+   {
+    "slug": "blu-eleos",
+    "name": "Blu Eleos",
+    "hex": "#1d55cf",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.124,
+    "neutral": 0.35,
+    "gloss": 1.0
+   },
+   {
+    "slug": "bianco-monocerus",
+    "name": "Bianco Monocerus",
+    "hex": "#f1f0ea",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.9,
+    "neutral": 0.6,
+    "gloss": 1.0
+   },
+   {
+    "slug": "viola-pasifae",
+    "name": "Viola Pasifae",
+    "hex": "#55267f",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.053,
+    "neutral": 0.35,
+    "gloss": 1.0
+   }
+  ]
+ },
+ "mclaren-750s": {
+  "w": 2220,
+  "h": 1792,
+  "mw": 1080,
+  "mh": 1440,
+  "a": 0.0134,
+  "k": 1.487,
+  "box": [
+   0.3923,
+   0.4855,
+   0.5387,
+   0.2478
+  ],
+  "mbox": [
+   0.0551,
+   0.4855,
+   0.8899,
+   0.2478
+  ],
+  "paints": [
+   {
+    "slug": "papaya-spark",
+    "name": "Papaya Spark",
+    "hex": "#f47a12",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.365,
+    "neutral": 0.35,
+    "gloss": 1.0
+   },
+   {
+    "slug": "vermillion-red",
+    "name": "Vermillion Red",
+    "hex": null,
+    "source": true,
+    "finish": "gloss",
+    "lift": 0,
+    "neutral": 0,
+    "gloss": 1
+   },
+   {
+    "slug": "volcano-yellow",
+    "name": "Volcano Yellow",
+    "hex": "#f0be10",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.609,
+    "neutral": 0.35,
+    "gloss": 1.0
+   },
+   {
+    "slug": "aurora-blue",
+    "name": "Aurora Blue",
+    "hex": "#17498b",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.075,
+    "neutral": 0.35,
+    "gloss": 1.0
+   },
+   {
+    "slug": "silica-white",
+    "name": "Silica White",
+    "hex": "#ebeae4",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.9,
+    "neutral": 0.6,
+    "gloss": 1.0
+   },
+   {
+    "slug": "onyx-black",
+    "name": "Onyx Black",
+    "hex": "#0b0b0c",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.004,
+    "neutral": 0.85,
+    "gloss": 0.92
+   }
+  ]
+ },
+ "mercedes-amg-g-63": {
+  "w": 2220,
+  "h": 1792,
+  "mw": 1080,
+  "mh": 1440,
+  "a": 0.0331,
+  "k": 1.2,
+  "box": [
+   0.3514,
+   0.3917,
+   0.4964,
+   0.3265
+  ],
+  "mbox": [
+   0.09,
+   0.3917,
+   0.8199,
+   0.3265
+  ],
+  "paints": [
+   {
+    "slug": "olive-magno",
+    "name": "Olive Magno",
+    "hex": "#5c6245",
+    "source": false,
+    "finish": "matte",
+    "lift": 0.126,
+    "neutral": 0.35,
+    "gloss": 0.5
+   },
+   {
+    "slug": "hyacinth-red",
+    "name": "Hyacinth Red",
+    "hex": null,
+    "source": true,
+    "finish": "gloss",
+    "lift": 0,
+    "neutral": 0,
+    "gloss": 1
+   },
+   {
+    "slug": "obsidian-black",
+    "name": "Obsidian Black",
+    "hex": "#0c0d0f",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.004,
+    "neutral": 0.85,
+    "gloss": 0.92
+   },
+   {
+    "slug": "opalite-white",
+    "name": "Opalite White",
+    "hex": "#eeede7",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.9,
+    "neutral": 0.6,
+    "gloss": 1.0
+   },
+   {
+    "slug": "south-seas-blue",
+    "name": "South Seas Blue",
+    "hex": "#1c6687",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.126,
+    "neutral": 0.35,
+    "gloss": 1.0
+   },
+   {
+    "slug": "classic-grey",
+    "name": "Classic Grey",
+    "hex": "#868a88",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.275,
+    "neutral": 0.6,
+    "gloss": 1.0
+   }
+  ]
+ },
+ "land-rover-defender-110": {
+  "w": 2220,
+  "h": 1792,
+  "mw": 1080,
+  "mh": 1440,
+  "a": 0.0524,
+  "k": 1.2,
+  "box": [
+   0.3446,
+   0.4046,
+   0.4968,
+   0.3064
+  ],
+  "mbox": [
+   0.09,
+   0.4046,
+   0.8207,
+   0.3064
+  ],
+  "paints": [
+   {
+    "slug": "carpathian-grey",
+    "name": "Carpathian Grey",
+    "hex": "#53575a",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.103,
+    "neutral": 0.6,
+    "gloss": 1.0
+   },
+   {
+    "slug": "firenze-red",
+    "name": "Firenze Red",
+    "hex": null,
+    "source": true,
+    "finish": "gloss",
+    "lift": 0,
+    "neutral": 0,
+    "gloss": 1
+   },
+   {
+    "slug": "fuji-white",
+    "name": "Fuji White",
+    "hex": "#f0efe8",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.9,
+    "neutral": 0.6,
+    "gloss": 1.0
+   },
+   {
+    "slug": "pangea-green",
+    "name": "Pangea Green",
+    "hex": "#4b583a",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.097,
+    "neutral": 0.35,
+    "gloss": 1.0
+   },
+   {
+    "slug": "gondwana-stone",
+    "name": "Gondwana Stone",
+    "hex": "#b3a88f",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.435,
+    "neutral": 0.35,
+    "gloss": 1.0
+   },
+   {
+    "slug": "santorini-black",
+    "name": "Santorini Black",
+    "hex": "#0c0c0e",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.004,
+    "neutral": 0.85,
+    "gloss": 0.92
+   }
+  ]
+ },
+ "jeep-wrangler-rubicon": {
+  "w": 2220,
+  "h": 1792,
+  "mw": 1080,
+  "mh": 1440,
+  "a": 0.061,
+  "k": 1.2,
+  "box": [
+   0.3527,
+   0.4074,
+   0.4991,
+   0.3119
+  ],
+  "mbox": [
+   0.0878,
+   0.4074,
+   0.8244,
+   0.3119
+  ],
+  "paints": [
+   {
+    "slug": "hydro-blue",
+    "name": "Hydro Blue",
+    "hex": "#1a55c2",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.117,
+    "neutral": 0.35,
+    "gloss": 1.0
+   },
+   {
+    "slug": "firecracker-red",
+    "name": "Firecracker Red",
+    "hex": null,
+    "source": true,
+    "finish": "gloss",
+    "lift": 0,
+    "neutral": 0,
+    "gloss": 1
+   },
+   {
+    "slug": "sarge-green",
+    "name": "Sarge Green",
+    "hex": "#485938",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.097,
+    "neutral": 0.35,
+    "gloss": 1.0
+   },
+   {
+    "slug": "bright-white",
+    "name": "Bright White",
+    "hex": "#f2f2ee",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.9,
+    "neutral": 0.6,
+    "gloss": 1.0
+   },
+   {
+    "slug": "high-velocity",
+    "name": "High Velocity",
+    "hex": "#efd000",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.698,
+    "neutral": 0.35,
+    "gloss": 1.0
+   },
+   {
+    "slug": "black",
+    "name": "Black",
+    "hex": "#0b0b0c",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.004,
+    "neutral": 0.85,
+    "gloss": 0.92
+   }
+  ]
+ },
+ "range-rover-sv": {
+  "w": 2220,
+  "h": 1792,
+  "mw": 1080,
+  "mh": 1440,
+  "a": 0.0166,
+  "k": 1.2,
+  "box": [
+   0.341,
+   0.4146,
+   0.5054,
+   0.2863
+  ],
+  "mbox": [
+   0.0826,
+   0.4146,
+   0.8348,
+   0.2863
+  ],
+  "paints": [
+   {
+    "slug": "ostuni-white",
+    "name": "Ostuni Pearl White",
+    "hex": "#eeece4",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.9,
+    "neutral": 0.6,
+    "gloss": 1.0
+   },
+   {
+    "slug": "firenze-red",
+    "name": "Firenze Red",
+    "hex": null,
+    "source": true,
+    "finish": "gloss",
+    "lift": 0,
+    "neutral": 0,
+    "gloss": 1
+   },
+   {
+    "slug": "santorini-black",
+    "name": "Santorini Black",
+    "hex": "#0b0b0d",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.004,
+    "neutral": 0.85,
+    "gloss": 0.92
+   },
+   {
+    "slug": "belgravia-green",
+    "name": "Belgravia Green",
+    "hex": "#2e3f33",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.048,
+    "neutral": 0.35,
+    "gloss": 1.0
+   },
+   {
+    "slug": "batumi-gold",
+    "name": "Batumi Gold",
+    "hex": "#a68c66",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.306,
+    "neutral": 0.35,
+    "gloss": 1.0
+   },
+   {
+    "slug": "varesine-blue",
+    "name": "Varesine Blue",
+    "hex": "#1c2b4c",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.027,
+    "neutral": 0.35,
+    "gloss": 0.92
+   }
+  ]
+ },
+ "cadillac-escalade-v": {
+  "w": 2220,
+  "h": 1792,
+  "mw": 1080,
+  "mh": 1440,
+  "a": 0.0206,
+  "k": 1.2,
+  "box": [
+   0.336,
+   0.4163,
+   0.5036,
+   0.2768
+  ],
+  "mbox": [
+   0.0841,
+   0.4163,
+   0.8318,
+   0.2768
+  ],
+  "paints": [
+   {
+    "slug": "black-raven",
+    "name": "Black Raven",
+    "hex": "#09090b",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.003,
+    "neutral": 0.85,
+    "gloss": 0.92
+   },
+   {
+    "slug": "radiant-red",
+    "name": "Radiant Red Tintcoat",
+    "hex": null,
+    "source": true,
+    "finish": "gloss",
+    "lift": 0,
+    "neutral": 0,
+    "gloss": 1
+   },
+   {
+    "slug": "crystal-white",
+    "name": "Crystal White Tricoat",
+    "hex": "#f1f0ea",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.9,
+    "neutral": 0.6,
+    "gloss": 1.0
+   },
+   {
+    "slug": "midnight-sky",
+    "name": "Midnight Sky",
+    "hex": "#192640",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.022,
+    "neutral": 0.35,
+    "gloss": 0.92
+   },
+   {
+    "slug": "argent-silver",
+    "name": "Argent Silver",
+    "hex": "#a6aaad",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.439,
+    "neutral": 0.6,
+    "gloss": 1.0
+   },
+   {
+    "slug": "latte",
+    "name": "Latte Metallic",
+    "hex": "#8a7b68",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.226,
+    "neutral": 0.35,
+    "gloss": 1.0
+   }
+  ]
+ },
+ "toyota-land-cruiser-300": {
+  "w": 2220,
+  "h": 1792,
+  "mw": 1080,
+  "mh": 1440,
+  "a": 0.0212,
+  "k": 1.2,
+  "box": [
+   0.3369,
+   0.4163,
+   0.509,
+   0.2779
+  ],
+  "mbox": [
+   0.0796,
+   0.4163,
+   0.8408,
+   0.2779
+  ],
+  "paints": [
+   {
+    "slug": "precious-white",
+    "name": "Precious White Pearl",
+    "hex": "#efeee7",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.9,
+    "neutral": 0.6,
+    "gloss": 1.0
+   },
+   {
+    "slug": "dark-red-mica",
+    "name": "Dark Red Mica",
+    "hex": null,
+    "source": true,
+    "finish": "gloss",
+    "lift": 0,
+    "neutral": 0,
+    "gloss": 1
+   },
+   {
+    "slug": "attitude-black",
+    "name": "Attitude Black",
+    "hex": "#0b0b0c",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.004,
+    "neutral": 0.85,
+    "gloss": 0.92
+   },
+   {
+    "slug": "avant-garde-bronze",
+    "name": "Avant-Garde Bronze",
+    "hex": "#6a5946",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.117,
+    "neutral": 0.35,
+    "gloss": 1.0
+   },
+   {
+    "slug": "dark-blue-mica",
+    "name": "Dark Blue Mica",
+    "hex": "#1a2948",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.025,
+    "neutral": 0.35,
+    "gloss": 0.92
+   },
+   {
+    "slug": "grey-metallic",
+    "name": "Grey Metallic",
+    "hex": "#6d7276",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.183,
+    "neutral": 0.6,
+    "gloss": 1.0
+   }
+  ]
+ },
+ "outro-b": {
+  "w": 2400,
+  "h": 1792,
+  "mw": 1080,
+  "mh": 1440,
+  "a": 0.005,
+  "k": 1.249,
+  "box": [
+   0.3817,
+   0.5513,
+   0.4238,
+   0.2316
+  ],
+  "mbox": [
+   0.122,
+   0.5513,
+   0.7567,
+   0.2316
+  ]
+ },
+ "atrium": {
+  "w": 2560,
+  "h": 1440,
+  "mw": 1820,
+  "mh": 1530
+ }
+}
