@@ -2,7 +2,7 @@ export type Lang = "id" | "en";
 export type T = { id: string; en: string };
 
 export const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://arka-motor-gallery.vercel.app";
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://arka.adfastones.com";
 
 /** Awalan jalur untuk berkas di folder public. */
 export const asset = (path: string) => `${BASE}${path}`;
