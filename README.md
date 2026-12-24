@@ -66,7 +66,7 @@ Arka Motor Gallery adalah showroom fiktif di Jakarta Selatan. Proyek ini dibuat 
 
 **Concierge.** Sebagian besar pertanyaan dijawab tanpa model bahasa dan tanpa server. `src/concierge/brain.ts` adalah mesin jawaban murni: pertanyaan dirapikan menjadi kata, dicocokkan dengan nama mobil, warna, dan maksud (harga, cicilan, banding, peringkat, anggaran, kebutuhan), lalu jawabannya disusun dari data yang sama dengan halaman, jadi angkanya tidak bisa berbeda dari katalog atau simulasi. Salah ketik satu dua huruf tetap dikenali, pertanyaan lanjutan memakai mobil yang sedang dibahas, dan pertanyaan di luar isi galeri dijawab terus terang bahwa datanya tidak ada. Karena murni hitungan, seluruh percakapan diuji di Node, termasuk memastikan setiap saran lanjutan yang ditawarkan memang dimengerti.
 
-Pertanyaan yang tidak terjawab dari data diteruskan ke layanan AI bila alamatnya diisi di `NEXT_PUBLIC_CONCIERGE_AI` saat build. Layanan itu hanya membaca lembar fakta yang dibuat situs ini sendiri di `/concierge.txt` (`src/concierge/facts.ts`), jawabannya diberi tanda "Dijawab AI", dan bila layanannya tidak aktif atau gagal, jawaban lokal yang tampil. Tanpa variabel itu tidak ada satu pun pertanyaan yang keluar dari browser.
+Pertanyaan yang tidak terjawab dari data, termasuk pertanyaan spesifik soal satu mobil yang hanya dikenali mobilnya, diteruskan ke layanan AI bila alamatnya diisi di `NEXT_PUBLIC_CONCIERGE_AI` saat build. Layanan itu hanya membaca lembar fakta yang dibuat situs ini sendiri di `/concierge.txt` (`src/concierge/facts.ts`), jawabannya diberi tanda "Dijawab AI", dan bila layanannya tidak aktif atau gagal, jawaban lokal yang tampil. Tanpa variabel itu tidak ada satu pun pertanyaan yang keluar dari browser.
 
 **Navigasi.** `src/lib/nav.ts` memutuskan cara berpindah antarbagian: meluncur biasa, atau melewati film dengan menahan gambarnya supaya perjalanan dari bawah ke atas tidak menghabiskan waktu di tiap adegan.
 
@@ -85,7 +85,7 @@ npm run dev        # http://localhost:3000
 
 ```bash
 npm run typecheck  # periksa tipe
-npm test           # 114 tes: film, studio, concierge, navigasi, cat, pembiayaan, jadwal, tautan, isi
+npm test           # 115 tes: film, studio, concierge, navigasi, cat, pembiayaan, jadwal, tautan, isi
 npm run build      # hasil statis di folder out/
 ```
 
