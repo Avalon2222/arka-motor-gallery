@@ -12,7 +12,7 @@
 
 ## 🇬🇧 In English
 
-Arka Motor Gallery is a concept website for a fictional luxury car showroom in South Jakarta. The page is a scroll-driven film: you enter a glass atrium at 9 am, walk through three halls (Sport, Terrain, Family) as the daylight moves from morning to dusk, and stop in front of nine cars. Every car can be repainted live in six colours with a sweep of light across the body. Click a car, in the film or in the catalogue, and it opens full screen in the studio: drag to turn it around, repaint it at any angle, and read its spec sheet without leaving the car. The colour you pick follows you into the catalogue, the comparison table and the booking ticket.
+Arka Motor Gallery is a concept website for a fictional luxury car showroom in South Jakarta. The page is a scroll-driven film: you enter a glass atrium at 9 am, walk through three halls (Sport, Terrain, Family) as the daylight moves from morning to dusk, and stop in front of nine cars. Every car can be repainted live in six colours with a sweep of light across the body. Click a car, in the film or in the catalogue, and it opens full screen in the studio: drag to turn it around, repaint it at any angle, and read its spec sheet without leaving the car. The colour you pick follows you into the catalogue, the comparison table and the booking ticket. A concierge in the corner answers questions about price, paint, instalments and which car fits, straight from the gallery's own data, and can open the studio or fill in the finance simulator for you.
 
 It is a static Next.js site with no backend. The film runs on a small hand-written WebGL compositor, and everything that can be computed (timeline, finance, booking, deep links) is plain TypeScript covered by tests. Indonesian is the default language, English lives at `/en/`.
 
@@ -32,10 +32,11 @@ Arka Motor Gallery adalah showroom fiktif di Jakarta Selatan. Proyek ini dibuat 
 
 ## Yang bisa dicoba
 
-- **Film gulir 14 perhentian.** Dari atrium, kamera mendekat ke barisan mobil yang terparkir, lalu tiap hall terbuka sebagai tiga panel yang bisa disorot dan diklik, lalu satu mobil per layar dengan angka yang menghitung naik.
+- **Film gulir 11 perhentian.** Dari atrium, kamera mendekat satu kali ke barisan mobil yang terparkir. Setelah itu tiap gulir langsung berganti ke mobil berikutnya, satu mobil per layar dengan angka yang menghitung naik, dan nama hall muncul di mobil pertamanya.
 - **Ganti warna cat langsung di gambar.** Enam warna per mobil, 54 kombinasi. Cat baru menyapu badan mobil mengikuti kilau cahaya, sementara pantulan lantai, kaca, dan velg tetap seperti aslinya.
 - **Studio layar penuh.** Klik mobil mana pun di film atau katalog dan mobilnya tampil satu layar. Geser untuk memutarnya (mouse, jari, atau tombol panah), ganti catnya di sudut mana pun, dan buka lembar spesifikasinya di panel yang sama. Putaran ditambahkan bertahap; mobil yang belum punya putaran tetap bisa dicat ulang di studio.
 - **Warna ikut ke mana-mana.** Pilihan warna terbawa ke katalog, studio, tabel banding, simulasi, dan tiket kunjungan.
+- **Concierge Arka.** Tombol obrolan di sudut layar menjawab pertanyaan soal harga, warna, cicilan, perbandingan, sampai "mobil apa yang cocok untuk tujuh orang" dalam dua bahasa. Jawabannya bisa langsung dijalankan: membuka mobil di studio dengan warna yang diminta, mengisi simulasi, atau menyiapkan tabel banding.
 - **Katalog** dengan saringan per hall dan urutan harga, tenaga, atau akselerasi.
 - **Bandingkan sampai tiga mobil.** Angka terbaik di tiap baris diberi tanda.
 - **Simulasi pembiayaan** dengan uang muka dan tenor yang bisa digeser.
@@ -46,20 +47,24 @@ Arka Motor Gallery adalah showroom fiktif di Jakarta Selatan. Proyek ini dibuat 
 
 | | |
 | --- | --- |
-| ![Hall Sport](docs/screenshots/02-hall-sport.jpg) | ![Cat baru menyapu badan mobil](docs/screenshots/03-ganti-warna.jpg) |
-| ![Hall Jelajah](docs/screenshots/04-hall-jelajah.jpg) | ![Studio: mobil diputar dan dicat ulang](docs/screenshots/05-studio.jpg) |
+| ![Mobil pertama Hall Sport](docs/screenshots/02-mobil-pertama.jpg) | ![Cat baru menyapu badan mobil](docs/screenshots/03-ganti-warna.jpg) |
+| ![Mobil pertama Hall Jelajah](docs/screenshots/04-hall-jelajah.jpg) | ![Studio: mobil diputar dan dicat ulang](docs/screenshots/05-studio.jpg) |
 | ![Katalog](docs/screenshots/06-katalog.jpg) | ![Tabel banding](docs/screenshots/07-bandingkan.jpg) |
 | ![Simulasi pembiayaan](docs/screenshots/08-simulasi.jpg) | ![Tiket kunjungan](docs/screenshots/09-kunjungan.jpg) |
+
+![Concierge Arka menjawab dengan tabel banding](docs/screenshots/11-concierge.jpg)
 
 ![Tampilan ponsel](docs/screenshots/10-ponsel.jpg)
 
 ## Cara kerjanya
 
-**Film.** Halaman film adalah satu `<canvas>` yang menempel di layar selama pengunjung menggulir. Posisi gulir diubah menjadi angka `u` dari 0 sampai 13, lalu `src/film/timeline.ts` menghitung lapisan gambar apa saja yang tampil, di kotak mana, dan dengan kamera seperti apa. Berkas itu murni hitungan tanpa DOM, jadi seluruh film bisa diuji di Node untuk tujuh ukuran layar. `src/film/gl.ts` menggambar lapisannya dengan WebGL, dan `src/film/engine.ts` menghubungkan gulir, kursor, dan teks di atasnya.
+**Film.** Halaman film adalah satu `<canvas>` yang menempel di layar selama pengunjung menggulir. Posisi gulir diubah menjadi angka `u` dari 0 sampai 10, lalu `src/film/timeline.ts` menghitung lapisan gambar apa saja yang tampil, di kotak mana, dan dengan kamera seperti apa. Berkas itu murni hitungan tanpa DOM, jadi seluruh film bisa diuji di Node untuk tujuh ukuran layar. `src/film/gl.ts` menggambar lapisannya dengan WebGL, dan `src/film/engine.ts` menghubungkan gulir, kursor, dan teks di atasnya.
 
 **Ganti warna.** Setiap mobil dirender dengan cat merah. Dari gambar itu dibuat peta cat: seberapa banyak tiap piksel berasal dari cat, dan sisanya (pantulan, bayangan, kaca) disimpan terpisah. Di browser, shader memisahkan piksel menjadi `cat × warna + sisa`, mengganti warnanya, lalu menyusunnya kembali. Karena pantulan tidak ikut diwarnai, hitam tetap berkilau dan putih tetap punya bayangan. Peta kedalaman dipakai untuk paralaks halus saat kursor bergerak.
 
 **Putaran mobil.** Putaran bukan model 3D. Tiap mobil yang bisa diputar punya rangkaian 44 sampai 48 gambar dari sudut depan, samping, sampai belakang di hall yang sama, masing-masing dengan peta catnya sendiri. Saat mobil diam di sudut awal yang tampil adalah gambar hall beresolusi penuh; begitu digeser, `src/studio/turntable.ts` menukar bingkai sesuai sudut dan mengecatnya dengan shader yang sama dengan film, jadi warna pilihan tetap menempel di semua sudut. Hitungan tata letak, urutan muat, dan gerak lepas tangan ada di `src/studio/view.ts` dan ikut diuji.
+
+**Concierge.** Tidak ada model bahasa dan tidak ada server di baliknya. `src/concierge/brain.ts` adalah mesin jawaban murni: pertanyaan dirapikan menjadi kata, dicocokkan dengan nama mobil, warna, dan maksud (harga, cicilan, banding, peringkat, anggaran, kebutuhan), lalu jawabannya disusun dari data yang sama dengan halaman, jadi angkanya tidak bisa berbeda dari katalog atau simulasi. Salah ketik satu dua huruf tetap dikenali, pertanyaan lanjutan memakai mobil yang sedang dibahas, dan pertanyaan di luar isi galeri dijawab terus terang bahwa datanya tidak ada. Karena murni hitungan, seluruh percakapan diuji di Node, termasuk memastikan setiap saran lanjutan yang ditawarkan memang dimengerti.
 
 **Navigasi.** `src/lib/nav.ts` memutuskan cara berpindah antarbagian: meluncur biasa, atau melewati film dengan menahan gambarnya supaya perjalanan dari bawah ke atas tidak menghabiskan waktu di tiap adegan.
 
@@ -78,7 +83,7 @@ npm run dev        # http://localhost:3000
 
 ```bash
 npm run typecheck  # periksa tipe
-npm test           # 87 tes: film, studio, navigasi, cat, pembiayaan, jadwal, tautan, isi
+npm test           # 110 tes: film, studio, concierge, navigasi, cat, pembiayaan, jadwal, tautan, isi
 npm run build      # hasil statis di folder out/
 ```
 
@@ -91,6 +96,7 @@ src/
   app/          halaman / (Indonesia) dan /en/ (Inggris), gaya global
   film/         timeline, mesin gulir, kompositor WebGL, komponen film
   studio/       penampil layar penuh: putaran mobil, cat ulang, lembar spesifikasi
+  concierge/    obrolan: mesin jawaban dari data galeri dan jendela percakapannya
   components/   katalog, banding, simulasi, kunjungan, header, footer
   content/      data sembilan mobil, warna cat, dan seluruh teks dua bahasa
   lib/          hitungan murni: pembiayaan, jadwal, format, tautan, navigasi, status
