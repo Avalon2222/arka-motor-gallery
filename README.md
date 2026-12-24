@@ -12,7 +12,7 @@
 
 ## 🇬🇧 In English
 
-Arka Motor Gallery is a concept website for a fictional luxury car showroom in South Jakarta. The page is a scroll-driven film: you enter a glass atrium at 9 am, walk through three halls (Sport, Terrain, Family) as the daylight moves from morning to dusk, and stop in front of nine cars. Every car can be repainted live in six colours with a sweep of light across the body, and the colour you pick follows you into the catalogue, the spec dossier, the comparison table and the booking ticket.
+Arka Motor Gallery is a concept website for a fictional luxury car showroom in South Jakarta. The page is a scroll-driven film: you enter a glass atrium at 9 am, walk through three halls (Sport, Terrain, Family) as the daylight moves from morning to dusk, and stop in front of nine cars. Every car can be repainted live in six colours with a sweep of light across the body. Click a car, in the film or in the catalogue, and it opens full screen in the studio: drag to turn it around, repaint it at any angle, and read its spec sheet without leaving the car. The colour you pick follows you into the catalogue, the comparison table and the booking ticket.
 
 It is a static Next.js site with no backend. The film runs on a small hand-written WebGL compositor, and everything that can be computed (timeline, finance, booking, deep links) is plain TypeScript covered by tests. Indonesian is the default language, English lives at `/en/`.
 
@@ -32,21 +32,22 @@ Arka Motor Gallery adalah showroom fiktif di Jakarta Selatan. Proyek ini dibuat 
 
 ## Yang bisa dicoba
 
-- **Film gulir 14 perhentian.** Atrium, lalu tiap hall terbuka sebagai tiga panel yang bisa disorot dan diklik, lalu satu mobil per layar dengan angka yang menghitung naik.
+- **Film gulir 14 perhentian.** Dari atrium, kamera mendekat ke barisan mobil yang terparkir, lalu tiap hall terbuka sebagai tiga panel yang bisa disorot dan diklik, lalu satu mobil per layar dengan angka yang menghitung naik.
 - **Ganti warna cat langsung di gambar.** Enam warna per mobil, 54 kombinasi. Cat baru menyapu badan mobil mengikuti kilau cahaya, sementara pantulan lantai, kaca, dan velg tetap seperti aslinya.
-- **Warna ikut ke mana-mana.** Pilihan warna terbawa ke katalog, dossier, tabel banding, simulasi, dan tiket kunjungan.
+- **Studio layar penuh.** Klik mobil mana pun di film atau katalog dan mobilnya tampil satu layar. Geser untuk memutarnya (mouse, jari, atau tombol panah), ganti catnya di sudut mana pun, dan buka lembar spesifikasinya di panel yang sama. Putaran ditambahkan bertahap; mobil yang belum punya putaran tetap bisa dicat ulang di studio.
+- **Warna ikut ke mana-mana.** Pilihan warna terbawa ke katalog, studio, tabel banding, simulasi, dan tiket kunjungan.
 - **Katalog** dengan saringan per hall dan urutan harga, tenaga, atau akselerasi.
-- **Dossier spesifikasi** per mobil: performa, dimensi, kabin, dan perkiraan cicilan.
 - **Bandingkan sampai tiga mobil.** Angka terbaik di tiap baris diberi tanda.
 - **Simulasi pembiayaan** dengan uang muka dan tenor yang bisa digeser.
 - **Atur kunjungan privat.** Pilih mobil, hari, dan jam dengan cahaya terbaik untuk hall-nya, lalu simpan ke kalender (.ics) atau kirim lewat WhatsApp.
 - **Tautan yang bisa dibagikan.** `?mobil=ferrari-296-gtb&warna=blu-corsa` membuka mobil dengan warna itu, `?bandingkan=a,b,c` membuka tabel banding.
+- **Navigasi yang meluncur.** Menu atas membawa halaman ke bagiannya dengan gerakan halus. Dari bagian bawah, kembali ke atas tidak memutar ulang film: adegannya ditahan di satu bingkai selama halaman bergerak.
 - **Dua bahasa**, Indonesia dan Inggris.
 
 | | |
 | --- | --- |
 | ![Hall Sport](docs/screenshots/02-hall-sport.jpg) | ![Cat baru menyapu badan mobil](docs/screenshots/03-ganti-warna.jpg) |
-| ![Hall Jelajah](docs/screenshots/04-hall-jelajah.jpg) | ![Dossier](docs/screenshots/05-dossier.jpg) |
+| ![Hall Jelajah](docs/screenshots/04-hall-jelajah.jpg) | ![Studio: mobil diputar dan dicat ulang](docs/screenshots/05-studio.jpg) |
 | ![Katalog](docs/screenshots/06-katalog.jpg) | ![Tabel banding](docs/screenshots/07-bandingkan.jpg) |
 | ![Simulasi pembiayaan](docs/screenshots/08-simulasi.jpg) | ![Tiket kunjungan](docs/screenshots/09-kunjungan.jpg) |
 
@@ -57,6 +58,10 @@ Arka Motor Gallery adalah showroom fiktif di Jakarta Selatan. Proyek ini dibuat 
 **Film.** Halaman film adalah satu `<canvas>` yang menempel di layar selama pengunjung menggulir. Posisi gulir diubah menjadi angka `u` dari 0 sampai 13, lalu `src/film/timeline.ts` menghitung lapisan gambar apa saja yang tampil, di kotak mana, dan dengan kamera seperti apa. Berkas itu murni hitungan tanpa DOM, jadi seluruh film bisa diuji di Node untuk tujuh ukuran layar. `src/film/gl.ts` menggambar lapisannya dengan WebGL, dan `src/film/engine.ts` menghubungkan gulir, kursor, dan teks di atasnya.
 
 **Ganti warna.** Setiap mobil dirender dengan cat merah. Dari gambar itu dibuat peta cat: seberapa banyak tiap piksel berasal dari cat, dan sisanya (pantulan, bayangan, kaca) disimpan terpisah. Di browser, shader memisahkan piksel menjadi `cat × warna + sisa`, mengganti warnanya, lalu menyusunnya kembali. Karena pantulan tidak ikut diwarnai, hitam tetap berkilau dan putih tetap punya bayangan. Peta kedalaman dipakai untuk paralaks halus saat kursor bergerak.
+
+**Putaran mobil.** Putaran bukan model 3D. Tiap mobil yang bisa diputar punya rangkaian 44 sampai 48 gambar dari sudut depan, samping, sampai belakang di hall yang sama, masing-masing dengan peta catnya sendiri. Saat mobil diam di sudut awal yang tampil adalah gambar hall beresolusi penuh; begitu digeser, `src/studio/turntable.ts` menukar bingkai sesuai sudut dan mengecatnya dengan shader yang sama dengan film, jadi warna pilihan tetap menempel di semua sudut. Hitungan tata letak, urutan muat, dan gerak lepas tangan ada di `src/studio/view.ts` dan ikut diuji.
+
+**Navigasi.** `src/lib/nav.ts` memutuskan cara berpindah antarbagian: meluncur biasa, atau melewati film dengan menahan gambarnya supaya perjalanan dari bawah ke atas tidak menghabiskan waktu di tiap adegan.
 
 **Tanpa server.** Situs ini diekspor sebagai berkas statis (`output: "export"`). Formulir kunjungan tidak mengirim data ke mana pun; tiketnya dibuat di browser.
 
@@ -73,7 +78,7 @@ npm run dev        # http://localhost:3000
 
 ```bash
 npm run typecheck  # periksa tipe
-npm test           # 73 tes: film, cat, pembiayaan, jadwal, tautan, isi
+npm test           # 87 tes: film, studio, navigasi, cat, pembiayaan, jadwal, tautan, isi
 npm run build      # hasil statis di folder out/
 ```
 
@@ -85,12 +90,14 @@ Untuk dipasang di subfolder (misalnya GitHub Pages), isi `NEXT_PUBLIC_BASE_PATH`
 src/
   app/          halaman / (Indonesia) dan /en/ (Inggris), gaya global
   film/         timeline, mesin gulir, kompositor WebGL, komponen film
-  components/   katalog, dossier, banding, simulasi, kunjungan, header, footer
+  studio/       penampil layar penuh: putaran mobil, cat ulang, lembar spesifikasi
+  components/   katalog, banding, simulasi, kunjungan, header, footer
   content/      data sembilan mobil, warna cat, dan seluruh teks dua bahasa
-  lib/          hitungan murni: pembiayaan, jadwal, format, tautan, status
+  lib/          hitungan murni: pembiayaan, jadwal, format, tautan, navigasi, status
 public/
   film/         gambar atrium
   cars/         gambar tiap mobil beserta peta cat dan peta kedalaman
+  spin/         bingkai putaran tiap mobil beserta peta catnya
   stills/       foto katalog untuk 54 kombinasi warna
 tests/          tes Node bawaan, tanpa pustaka tambahan
 ```
