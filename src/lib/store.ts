@@ -1,0 +1,84 @@
+"use client";
+/** Keadaan bersama halaman: warna cat tiap mobil, daftar banding, dan dossier yang terbuka. */
+import { useSyncExternalStore } from "react";
+import { CARS, CAR_IDS, paintsOf } from "../content/cars.ts";
+
+export interface State {
+  paint: Record<string, string>;
+  compare: string[];
+  dossier: string | null;
+  financeCar: string;
+  visitCars: string[];
+}
+
+export const MAX_COMPARE = 3;
+
+const initial: State = {
+  paint: Object.fromEntries(CARS.map((car) => [car.id, paintsOf(car.id)[0].slug])),
+  compare: [],
+  dossier: null,
+  financeCar: CARS[0].id,
+  visitCars: [],
+};
+
+let state: State = initial;
+const listeners = new Set<() => void>();
+
+export function getState(): State {
+  return state;
+}
+
+export function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+function set(patch: Partial<State>): void {
+  state = { ...state, ...patch };
+  listeners.forEach((listener) => listener());
+}
+
+export function useStore<S>(pick: (s: State) => S): S {
+  return useSyncExternalStore(
+    subscribe,
+    () => pick(state),
+    () => pick(initial),
+  );
+}
+
+export function setPaint(id: string, slug: string): void {
+  if (!paintsOf(id).some((paint) => paint.slug === slug) || state.paint[id] === slug) return;
+  set({ paint: { ...state.paint, [id]: slug } });
+}
+
+export function toggleCompare(id: string): boolean {
+  if (state.compare.includes(id)) {
+    set({ compare: state.compare.filter((x) => x !== id) });
+    return true;
+  }
+  if (state.compare.length >= MAX_COMPARE) return false;
+  set({ compare: [...state.compare, id] });
+  return true;
+}
+
+export function setCompare(ids: string[]): void {
+  set({ compare: ids.filter((x, i) => CAR_IDS.includes(x) && ids.indexOf(x) === i).slice(0, MAX_COMPARE) });
+}
+
+export function openDossier(id: string | null): void {
+  if (id !== null && !CAR_IDS.includes(id)) return;
+  set({ dossier: id });
+}
+
+export function setFinanceCar(id: string): void {
+  if (CAR_IDS.includes(id)) set({ financeCar: id });
+}
+
+export function setVisitCars(ids: string[]): void {
+  set({ visitCars: ids.filter((x) => CAR_IDS.includes(x)).slice(0, 3) });
+}
+
+export function addVisitCar(id: string): void {
+  if (!CAR_IDS.includes(id) || state.visitCars.includes(id)) return;
+  set({ visitCars: [...state.visitCars, id].slice(-3) });
+}
