@@ -6,8 +6,9 @@ import { CARS, HALLS, carById, hallOf, stillUrl, type Car } from "@/content/cars
 import type { Copy } from "@/content/copy";
 import { asset, BASE, type Lang } from "@/content/site";
 import { fmtPrice } from "@/lib/format";
+import { setFilm } from "@/lib/nav";
 import { headline, teaser } from "@/lib/specs";
-import { addVisitCar, getState, openDossier, subscribe, useStore } from "@/lib/store";
+import { addVisitCar, getState, openStudio, subscribe, useStore } from "@/lib/store";
 import { Engine, LAST, SCRIPT } from "./engine";
 
 type Mode = "film" | "static";
@@ -27,7 +28,6 @@ export function Film({ lang, c }: { lang: Lang; c: Copy }) {
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const ui = useRef<HTMLDivElement>(null);
-  const veil = useRef<HTMLDivElement>(null);
   const engine = useRef<Engine | null>(null);
   const [mode, setMode] = useState<Mode>("film");
   const [portrait, setPortrait] = useState<boolean | null>(null);
@@ -48,7 +48,7 @@ export function Film({ lang, c }: { lang: Lang; c: Copy }) {
 
   useEffect(() => {
     if (mode !== "film" || portrait === null) return;
-    if (!root.current || !stage.current || !canvas.current || !ui.current || !veil.current) return;
+    if (!root.current || !stage.current || !canvas.current || !ui.current) return;
     let made: Engine;
     try {
       made = new Engine({
@@ -57,7 +57,6 @@ export function Film({ lang, c }: { lang: Lang; c: Copy }) {
         stage: stage.current,
         canvas: canvas.current,
         ui: ui.current,
-        veil: veil.current,
         portrait,
         getPaint: (id) => getState().paint[id],
         holdSweep: holdFromUrl(),
@@ -69,6 +68,7 @@ export function Film({ lang, c }: { lang: Lang; c: Copy }) {
       return;
     }
     engine.current = made;
+    setFilm(made);
     let last = getState().paint;
     const off = subscribe(() => {
       const next = getState().paint;
@@ -78,6 +78,7 @@ export function Film({ lang, c }: { lang: Lang; c: Copy }) {
     });
     return () => {
       off();
+      setFilm(null);
       made.dispose();
       engine.current = null;
       setLive(false);
@@ -210,7 +211,6 @@ export function Film({ lang, c }: { lang: Lang; c: Copy }) {
             </button>
           </nav>
         </div>
-        <div className="stage__veil" ref={veil} aria-hidden="true" />
       </div>
     </section>
   );
@@ -261,8 +261,8 @@ function CarStop({ k, car, slot, lang, c, live }: { k: number; car: Car; slot: n
             {fmtPrice(car.price, lang)}
           </p>
           <div className="plate__actions">
-            <button type="button" className="btn btn--brass" onClick={() => openDossier(car.id)}>
-              {c.car.dossier}
+            <button type="button" className="btn btn--brass" onClick={() => openStudio(car.id)}>
+              {c.car.studio}
             </button>
             <a className="btn btn--ghost" href="#kunjungan" onClick={() => addVisitCar(car.id)}>
               {c.car.visit}
@@ -310,8 +310,8 @@ function StaticFilm({ lang, c }: { lang: Lang; c: Copy }) {
                     <span>{car.marque}</span>
                     <strong>{car.model}</strong>
                     <Chips id={id} c={c} size="sm" />
-                    <button type="button" className="btn btn--ghost" onClick={() => openDossier(id)}>
-                      {c.car.dossier}
+                    <button type="button" className="btn btn--ghost" onClick={() => openStudio(id)}>
+                      {c.car.studio}
                     </button>
                   </figcaption>
                 </figure>

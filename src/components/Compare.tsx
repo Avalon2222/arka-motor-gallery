@@ -4,7 +4,7 @@ import { CARS, HALLS, carById, chipHex, paintBySlug, type Car } from "@/content/
 import type { Copy } from "@/content/copy";
 import type { Lang } from "@/content/site";
 import { compareRows } from "@/lib/specs";
-import { MAX_COMPARE, openDossier, setCompare, toggleCompare, useStore } from "@/lib/store";
+import { MAX_COMPARE, openStudio, setCompare, toggleCompare, useStore } from "@/lib/store";
 import { Still } from "./Catalog";
 
 export function Compare({ lang, c }: { lang: Lang; c: Copy }) {
@@ -75,7 +75,7 @@ export function Compare({ lang, c }: { lang: Lang; c: Copy }) {
                     <td />
                     {cars.map((car) => (
                       <th scope="col" key={car.id}>
-                        <button type="button" className="ctable__shot" onClick={() => openDossier(car.id)} aria-label={`${c.car.dossier}: ${car.marque} ${car.model}`}>
+                        <button type="button" className="ctable__shot" onClick={() => openStudio(car.id)} aria-label={`${c.car.studio}: ${car.marque} ${car.model}`}>
                           <Still id={car.id} small alt="" />
                         </button>
                         <span className="ctable__marque">{car.marque}</span>

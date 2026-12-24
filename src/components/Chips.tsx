@@ -3,7 +3,7 @@ import { chipHex, paintsOf } from "@/content/cars";
 import type { Copy } from "@/content/copy";
 import { setPaint, useStore } from "@/lib/store";
 
-/** Pemilih warna cat. Dipakai di film, katalog, dan dossier, semuanya berbagi pilihan yang sama. */
+/** Pemilih warna cat. Dipakai di film, katalog, dan studio, semuanya berbagi pilihan yang sama. */
 export function Chips({ id, c, size = "md", showName = true }: { id: string; c: Copy; size?: "sm" | "md" | "lg"; showName?: boolean }) {
   const current = useStore((s) => s.paint[id]);
   const paints = paintsOf(id);

@@ -1,12 +1,12 @@
 "use client";
-/** Keadaan bersama halaman: warna cat tiap mobil, daftar banding, dan dossier yang terbuka. */
+/** Keadaan bersama halaman: warna cat tiap mobil, daftar banding, dan mobil yang sedang dibuka di studio. */
 import { useSyncExternalStore } from "react";
 import { CARS, CAR_IDS, paintsOf } from "../content/cars.ts";
 
 export interface State {
   paint: Record<string, string>;
   compare: string[];
-  dossier: string | null;
+  studio: string | null;
   financeCar: string;
   visitCars: string[];
 }
@@ -16,7 +16,7 @@ export const MAX_COMPARE = 3;
 const initial: State = {
   paint: Object.fromEntries(CARS.map((car) => [car.id, paintsOf(car.id)[0].slug])),
   compare: [],
-  dossier: null,
+  studio: null,
   financeCar: CARS[0].id,
   visitCars: [],
 };
@@ -65,9 +65,9 @@ export function setCompare(ids: string[]): void {
   set({ compare: ids.filter((x, i) => CAR_IDS.includes(x) && ids.indexOf(x) === i).slice(0, MAX_COMPARE) });
 }
 
-export function openDossier(id: string | null): void {
+export function openStudio(id: string | null): void {
   if (id !== null && !CAR_IDS.includes(id)) return;
-  set({ dossier: id });
+  set({ studio: id });
 }
 
 export function setFinanceCar(id: string): void {

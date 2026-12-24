@@ -26,8 +26,8 @@ export function buildStops(halls: { cars: string[] }[]): Stop[] {
 }
 
 /** Bagian gulir tempat sebuah perhentian diam, lalu berpindah ke perhentian berikutnya. */
-export const HOLD = 0.42;
-export const SETTLE = 0.8;
+export const HOLD = 0.3;
+export const SETTLE = 0.86;
 
 export interface Phase {
   /** Perhentian asal. */
@@ -111,6 +111,28 @@ export interface Layer {
   span: [number, number];
 }
 
+/** Satu barisan mobil di foto atrium: pusat dan lebarnya, ternormalisasi terhadap foto. */
+export interface Row {
+  cx: number;
+  cy: number;
+  w: number;
+}
+
+/** Barisan depan milik Hall I, barisan tengah Hall II, barisan belakang Hall III. */
+const ROWS_WIDE: Row[] = [
+  { cx: 0.544, cy: 0.742, w: 0.5875 },
+  { cx: 0.623, cy: 0.603, w: 0.353 },
+  { cx: 0.679, cy: 0.552, w: 0.25 },
+];
+
+/** Foto atrium tegak adalah potongan foto lebar, dari 15,8% sampai 82,7% lebarnya. */
+const TALL_CROP = { x0: 0.158, w: 0.669 };
+
+export function atriumRows(portrait: boolean): Row[] {
+  if (!portrait) return ROWS_WIDE;
+  return ROWS_WIDE.map((row) => ({ cx: (row.cx - TALL_CROP.x0) / TALL_CROP.w, cy: row.cy, w: row.w / TALL_CROP.w }));
+}
+
 export interface Env {
   W: number;
   H: number;
@@ -124,6 +146,8 @@ export interface Env {
   dims: (tex: string) => Dims;
   /** Bobot lebar tiga panel hall (jumlahnya 3). */
   weights: [number, number, number];
+  /** Barisan mobil di foto atrium yang sedang dipakai. */
+  rows: Row[];
 }
 
 export interface Frame {
@@ -259,13 +283,33 @@ function hallZoom(u: number, firstCar: number): number {
   return 1 + 0.06 * clamp((u - (firstCar - 0.2)) / 2.65);
 }
 
-function heroLayer(env: Env, u: number): Layer {
+/** Kamera atrium saat pembuka: nyaris diam, hanya bernapas pelan. */
+function heroCam(env: Env, u: number): Cam {
   const dims = env.dims("atrium");
   const rect: Rect = { x: 0, y: 0, w: env.W, h: env.H };
-  const p = clamp(u / SETTLE);
-  const scale = cover(rect, dims) * (1 + 0.1 * p);
-  const cu = env.portrait ? lerp(0.3, 0.7, smooth(u / 0.7)) : 0.5;
-  return layer("atrium", rect, resolve({ scale, cu, cv: env.portrait ? 0.55 : 0.52 }, rect, dims));
+  const p = smooth(u / HOLD);
+  const scale = cover(rect, dims) * (1 + 0.03 * p);
+  const cu = env.portrait ? lerp(0.36, 0.5, p) : 0.5;
+  return resolve({ scale, cu, cv: env.portrait ? 0.55 : 0.52 }, rect, dims);
+}
+
+const ROW_ZOOM_MAX = 2.7;
+
+/** Kamera atrium yang maju sampai satu barisan mobil mengisi layar. Barisan = hall. */
+export function rowCam(env: Env, hall: number, push = 1): Cam {
+  const dims = env.dims("atrium");
+  const rect: Rect = { x: 0, y: 0, w: env.W, h: env.H };
+  const row = env.rows[hall];
+  const base = cover(rect, dims);
+  const fit = (0.9 * env.W) / (row.w * dims.w);
+  const scale = clamp(fit, base * (env.portrait ? 1.4 : 1.18), base * ROW_ZOOM_MAX) * push;
+  const ay = env.portrait ? 0.5 : 0.57;
+  return resolve({ scale, cu: row.cx, cv: row.cy - ((ay - 0.5) * rect.h) / (dims.h * scale) }, rect, dims);
+}
+
+function atriumLayer(env: Env, cam: Cam, extra: Partial<Layer> = {}): Layer {
+  const rect: Rect = { x: 0, y: 0, w: env.W, h: env.H };
+  return layer("atrium", rect, resolve(cam, rect, env.dims("atrium")), extra);
 }
 
 function outroLayer(env: Env, u: number, last: number, alpha: number): Layer {
@@ -283,28 +327,28 @@ function outroLayer(env: Env, u: number, last: number, alpha: number): Layer {
   );
 }
 
-function carLayer(env: Env, script: Script, stop: Stop, u: number, firstCar: number): Layer {
+function carLayer(env: Env, script: Script, stop: Stop, u: number, firstCar: number, pull = 1): Layer {
   const cars = script.halls[stop.hall].cars;
   const rect = fullRect(env);
-  const cam = carCam(env, cars, stop.tex, hallZoom(u, firstCar));
+  const cam = carCam(env, cars, stop.tex, Math.max(1, hallZoom(u, firstCar) * pull));
   return layer(stop.tex, rect, cam, { span: spanOf(rect, cam, env.dims(stop.tex), env.W) });
 }
 
-/** Tiga panel hall dalam keadaan diam (rise = 1) atau sedang naik dari bawah. */
-function hallLayers(env: Env, script: Script, hall: number, rise: number, breathe: number): { layers: Layer[]; rects: Rect[] } {
+/** Zoom panel hall saat diam. */
+const PANEL_ZOOM = 1.03;
+
+/** Tiga panel hall: diam (emerge = 1) atau sedang muncul satu per satu di atas foto atrium. */
+function hallLayers(env: Env, script: Script, hall: number, emerge: number, breathe: number): { layers: Layer[]; rects: Rect[] } {
   const cars = script.halls[hall].cars;
   const rects = panelRects(env);
   const layers: Layer[] = [];
-  const shown: Rect[] = [];
   cars.forEach((id, i) => {
-    const e = easeOut(clamp(rise * 1.36 - i * 0.18));
-    const rect = { ...rects[i], y: rects[i].y + (1 - e) * env.H };
-    shown.push(rect);
-    const cam = panelCam(env, id, rects[i], 1 + 0.07 * (1 - e) + 0.025 * breathe);
-    const b = bleed(env, rect, cam, env.dims(id), i);
-    layers.push(layer(id, b.rect, b.cam, { shade: 0.1 * (1 - e) }));
+    const e = smooth((emerge - i * 0.14) / 0.72);
+    const cam = panelCam(env, id, rects[i], 1 + (PANEL_ZOOM - 1) * e + 0.025 * breathe);
+    const b = bleed(env, rects[i], cam, env.dims(id), i);
+    layers.push(layer(id, b.rect, b.cam, { alpha: e }));
   });
-  return { layers, rects: shown };
+  return { layers, rects };
 }
 
 export function compose(u: number, env: Env, script: Script): Frame {
@@ -313,17 +357,35 @@ export function compose(u: number, env: Env, script: Script): Frame {
   const from = script.stops[k];
   const to = script.stops[Math.min(k + 1, last)];
   const firstCarOf = (hall: number) => script.stops.findIndex((s) => s.kind === "car" && s.hall === hall);
+  /** Napas pelan panel hall, menerus dari saat muncul sampai ditinggalkan. */
+  const breatheOf = (hallStop: number) => clamp((u - (hallStop - 0.5)) / 1.4);
   const layers: Layer[] = [];
   let panels: Frame["panels"] = null;
+  /** Menjelang akhir perpindahan, atrium digelapkan supaya celah antarpanel tidak berkedip. */
+  const dusk = smooth((t - 0.7) / 0.3);
 
   // lapisan dasar: perhentian asal
-  if (from.kind === "hero") layers.push(heroLayer(env, u));
+  if (from.kind === "hero") {
+    // kamera maju dari seluruh atrium ke barisan depan, mulai sejak gulir pertama
+    const cam = mixCam(heroCam(env, u), rowCam(env, 0, 1.06), smooth(u / SETTLE));
+    layers.push(atriumLayer(env, cam, { shade: dusk }));
+  }
   if (from.kind === "outro") layers.push(outroLayer(env, u, last, 1));
-  if (from.kind === "car") layers.push(carLayer(env, script, from, u, firstCarOf(from.hall)));
+  if (from.kind === "car") {
+    if (t > 0 && to.kind === "hall") {
+      // mundur dari mobil, kembali ke atrium, lalu maju ke barisan hall berikutnya
+      const out = smooth(t / 0.42);
+      layers.push(carLayer(env, script, from, u, firstCarOf(from.hall), 1 - 0.045 * out));
+      const cam = mixCam(rowCam(env, from.hall, 1.12), rowCam(env, to.hall, 1.06), easeInOut(t));
+      layers.push(atriumLayer(env, cam, { alpha: out, shade: dusk }));
+    } else {
+      layers.push(carLayer(env, script, from, u, firstCarOf(from.hall)));
+    }
+  }
 
   if (from.kind === "hall") {
     const cars = script.halls[from.hall].cars;
-    const breathe = clamp(u - (k - 0.2));
+    const breathe = breatheOf(k);
     if (t === 0) {
       const built = hallLayers(env, script, from.hall, 1, breathe);
       layers.push(...built.layers);
@@ -334,7 +396,8 @@ export function compose(u: number, env: Env, script: Script): Frame {
       const rects = panelRects(env);
       const full = fullRect(env);
       const first = mixRect(rects[0], full, e);
-      const camA = panelCam(env, cars[0], rects[0], 1 + 0.025 * breathe);
+      const zoom = PANEL_ZOOM + 0.025 * breathe;
+      const camA = panelCam(env, cars[0], rects[0], zoom);
       const camB = carCam(env, cars, cars[0], hallZoom(u, k + 1));
       const cam = resolve(mixCam(camA, camB, e), first, env.dims(cars[0]));
       const shown: Rect[] = [first];
@@ -344,7 +407,7 @@ export function compose(u: number, env: Env, script: Script): Frame {
           ? { ...base, y: base.y + (first.y + first.h - (rects[0].y + rects[0].h)) + e * env.H * 0.5 }
           : { ...base, x: base.x + (first.x + first.w - (rects[0].x + rects[0].w)) };
         shown[i] = rect;
-        const b = bleed(env, rect, panelCam(env, cars[i], base, 1 + 0.025 * breathe), env.dims(cars[i]), i);
+        const b = bleed(env, rect, panelCam(env, cars[i], base, zoom), env.dims(cars[i]), i);
         layers.push(layer(cars[i], b.rect, b.cam, { alpha: env.portrait ? 1 - smooth(e * 1.5) : 1, shade: 0.35 * e }));
       }
       layers.push(layer(cars[0], first, cam, { span: spanOf(first, cam, env.dims(cars[0]), env.W) }));
@@ -355,9 +418,10 @@ export function compose(u: number, env: Env, script: Script): Frame {
   // lapisan masuk: perhentian tujuan
   if (t > 0) {
     if (to.kind === "hall") {
-      const built = hallLayers(env, script, to.hall, t, 0);
+      const start = from.kind === "hero" ? 0.4 : 0.46;
+      const built = hallLayers(env, script, to.hall, clamp((t - start) / (1 - start)), breatheOf(k + 1));
       layers.push(...built.layers);
-      panels = { hall: to.hall, rects: built.rects, alpha: smooth((t - 0.7) / 0.3) };
+      panels = { hall: to.hall, rects: built.rects, alpha: smooth((t - 0.72) / 0.28) };
     } else if (to.kind === "car" && from.kind === "car") {
       const next = carLayer(env, script, to, u, firstCarOf(to.hall));
       next.wipe = easeInOut(t);

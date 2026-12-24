@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { paintsOf } from "../src/content/cars.ts";
-import { MAX_COMPARE, addVisitCar, getState, openDossier, setCompare, setPaint, setVisitCars, subscribe, toggleCompare } from "../src/lib/store.ts";
+import { MAX_COMPARE, addVisitCar, getState, openStudio, setCompare, setPaint, setVisitCars, subscribe, toggleCompare } from "../src/lib/store.ts";
 
 test("tiap mobil mulai dengan warna pertamanya", () => {
   const { paint } = getState();
@@ -37,13 +37,13 @@ test("daftar banding dari tautan disaring dulu", () => {
   assert.deepEqual(getState().compare, ["mclaren-750s", "toyota-land-cruiser-300", "range-rover-sv"]);
 });
 
-test("dossier hanya terbuka untuk mobil yang ada", () => {
-  openDossier("becak");
-  assert.equal(getState().dossier, null);
-  openDossier("mercedes-amg-g-63");
-  assert.equal(getState().dossier, "mercedes-amg-g-63");
-  openDossier(null);
-  assert.equal(getState().dossier, null);
+test("studio hanya terbuka untuk mobil yang ada", () => {
+  openStudio("becak");
+  assert.equal(getState().studio, null);
+  openStudio("mercedes-amg-g-63");
+  assert.equal(getState().studio, "mercedes-amg-g-63");
+  openStudio(null);
+  assert.equal(getState().studio, null);
 });
 
 test("kunjungan memuat paling banyak tiga mobil tanpa kembar", () => {

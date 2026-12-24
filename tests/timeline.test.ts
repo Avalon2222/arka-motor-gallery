@@ -5,6 +5,7 @@ import {
   HOLD,
   SETTLE,
   activeStop,
+  atriumRows,
   bleed,
   buildStops,
   compose,
@@ -32,7 +33,7 @@ function env(W: number, H: number, portrait: boolean, uiH = H): Env {
     const meta = PAINT[tex === "outro" ? "outro-b" : tex];
     return portrait ? { w: meta.mw, h: meta.mh, box: meta.mbox } : { w: meta.w, h: meta.h, box: meta.box };
   };
-  return { W, H, uiH, inset: 64, portrait, topH: Math.round(uiH * 0.58), dims, weights: [1, 1, 1] };
+  return { W, H, uiH, inset: 64, portrait, topH: Math.round(uiH * 0.58), dims, weights: [1, 1, 1], rows: atriumRows(portrait) };
 }
 
 const SCREENS: [string, Env][] = [

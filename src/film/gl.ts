@@ -195,11 +195,14 @@ export class Painter {
     return tex;
   }
 
-  private upload(image: TexImageSource): WebGLTexture {
+  /** Peta cat dan peta kedalaman hanya satu kanal, jadi cukup disimpan sebagai luminans. */
+  private upload(image: TexImageSource, grey = false, into: WebGLTexture | null = null): WebGLTexture {
     const gl = this.gl;
-    const tex = gl.createTexture()!;
+    const tex = into ?? gl.createTexture()!;
+    const format = grey ? gl.LUMINANCE : gl.RGBA;
     gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+    gl.texImage2D(gl.TEXTURE_2D, 0, format, format, gl.UNSIGNED_BYTE, image);
+    if (into) return tex;
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
@@ -228,16 +231,42 @@ export class Painter {
         image.src = url;
       });
     return Promise.all([load(info.img), load(info.map), load(info.dep)]).then(([img, map, dep]) => {
+      // kuncinya bisa sudah dilepas selagi gambarnya dimuat
+      if (this.tex.get(key) !== entry) return;
       if (!img || this.lost) {
         entry.state = "error";
         return;
       }
       entry.img = this.upload(img);
-      entry.map = map ? this.upload(map) : null;
-      entry.dep = dep ? this.upload(dep) : null;
+      entry.map = map ? this.upload(map, true) : null;
+      entry.dep = dep ? this.upload(dep, true) : null;
       entry.state = "ready";
       this.onReady(key);
     });
+  }
+
+  /**
+   * Pasang atau ganti gambar sebuah kunci dari elemen yang sudah dimuat. Dipakai putaran mobil:
+   * satu tekstur diisi ulang tiap kali sudut pandang berganti.
+   */
+  put(key: string, img: TexImageSource, map: TexImageSource | null): void {
+    if (this.lost) return;
+    let entry = this.tex.get(key);
+    if (!entry) {
+      entry = { img: null, map: null, dep: null, state: "ready" };
+      this.tex.set(key, entry);
+    }
+    entry.img = this.upload(img, false, entry.img);
+    if (map) entry.map = this.upload(map, true, entry.map);
+    entry.state = "ready";
+  }
+
+  /** Lepas tekstur sebuah kunci supaya memori kartu grafis tidak menumpuk. */
+  drop(key: string): void {
+    const entry = this.tex.get(key);
+    if (!entry) return;
+    for (const tex of [entry.img, entry.map, entry.dep]) if (tex) this.gl.deleteTexture(tex);
+    this.tex.delete(key);
   }
 
   resize(width: number, height: number): void {
@@ -306,7 +335,8 @@ export class Painter {
     return complete;
   }
 
-  dispose(): void {
+  /** release: kembalikan konteks ke browser; hanya untuk kanvas yang tidak dipakai lagi. */
+  dispose(release = false): void {
     const gl = this.gl;
     for (const entry of this.tex.values()) {
       if (entry.img) gl.deleteTexture(entry.img);
@@ -314,6 +344,10 @@ export class Painter {
       if (entry.dep) gl.deleteTexture(entry.dep);
     }
     this.tex.clear();
+    if (release) {
+      this.lost = true;
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
+    }
   }
 }
 

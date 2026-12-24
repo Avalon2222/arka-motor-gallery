@@ -1,12 +1,13 @@
 import { COPY } from "@/content/copy";
 import type { Lang } from "@/content/site";
 import { Film } from "@/film/Film";
+import { Studio } from "@/studio/Studio";
 import { Boot } from "./Boot";
 import { Catalog } from "./Catalog";
 import { Compare } from "./Compare";
-import { Dossier } from "./Dossier";
 import { Finance } from "./Finance";
 import { Header } from "./Header";
+import { SmoothNav } from "./SmoothNav";
 import { Faq, Footer, Services } from "./Sections";
 import { Visit } from "./Visit";
 
@@ -26,7 +27,8 @@ export function Page({ lang }: { lang: Lang }) {
         <Faq c={c} />
       </main>
       <Footer lang={lang} c={c} />
-      <Dossier lang={lang} c={c} />
+      <Studio lang={lang} c={c} />
+      <SmoothNav />
     </>
   );
 }

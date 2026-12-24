@@ -2,15 +2,20 @@
  * Penggerak film: membaca posisi gulir, menghaluskannya, menyusun lapisan lewat timeline,
  * lalu menggambar kanvas dan mengatur teks di atasnya.
  */
-import { CARS, HALLS, PAINT, paintBySlug } from "../content/cars.ts";
-import { IDENTITY_PAINT, Painter, srgbToLinear, type PaintSpec, type PaintState, type TexInfo } from "./gl.ts";
-import { activeStop, buildStops, compose, presence, restOf, type Dims, type Env, type Rect, type Script } from "./timeline.ts";
+import { CARS, HALLS, PAINT } from "../content/cars.ts";
+import { Painter, type PaintState, type TexInfo } from "./gl.ts";
+import { SWEEP_MS, sweepState, type Sweep } from "./paints.ts";
+import { glideTo, jumpScroll } from "../lib/glide.ts";
+import { activeStop, atriumRows, buildStops, compose, easeInOut, presence, restOf, type Dims, type Env, type Frame, type Rect, type Script } from "./timeline.ts";
 
 export const SCRIPT: Script = { stops: buildStops(HALLS), halls: HALLS };
 export const LAST = SCRIPT.stops.length - 1;
 
 const ATRIUM = { wide: { w: 2560, h: 1440 }, tall: { w: 1820, h: 1530 } };
-const SWEEP_MS = 1150;
+/** Lama larutan saat film melompat jauh, supaya adegan di antaranya tidak diputar ulang. */
+const CROSS_MS = 560;
+/** Waktu redam gulir, dalam detik. Makin besar makin lembut. */
+const EASE_S = 0.16;
 
 export interface EngineOptions {
   base: string;
@@ -18,19 +23,12 @@ export interface EngineOptions {
   stage: HTMLElement;
   canvas: HTMLCanvasElement;
   ui: HTMLElement;
-  veil: HTMLElement;
   portrait: boolean;
   getPaint: (id: string) => string;
   /** Tahan sapuan warna di kemajuan tertentu (untuk tangkapan layar). */
   holdSweep?: number | null;
   onActive: (stop: number) => void;
   onLive: () => void;
-}
-
-interface Sweep {
-  from: string;
-  to: string;
-  start: number;
 }
 
 export class Engine {
@@ -58,6 +56,8 @@ export class Engine {
   private railDots: HTMLElement[] = [];
   private cleanup: (() => void)[] = [];
   private shown = new Set<string>();
+  private pinned: number | null = null;
+  private cross: { from: number; start: number } | null = null;
 
   constructor(private o: EngineOptions) {
     this.painter = new Painter(o.canvas, (key) => this.source(key), () => {
@@ -151,28 +151,67 @@ export class Engine {
   }
 
   private readScroll(): void {
+    if (this.pinned !== null) {
+      this.target = this.pinned;
+      return;
+    }
     const top = this.o.root.getBoundingClientRect().top;
     this.target = Math.min(Math.max(-top / this.travel(), 0), 1) * LAST;
   }
 
-  /** Pindah ke sebuah perhentian; lompatan jauh ditutup tirai singkat. */
+  /** Posisi gulir halaman untuk awal film dan untuk titik film selesai. */
+  bounds(): { top: number; end: number } {
+    const top = this.o.root.getBoundingClientRect().top + window.scrollY;
+    return { top, end: top + this.travel() };
+  }
+
+  /** Perhentian yang sedang tampil, lengkap dengan pecahannya. */
+  position(): number {
+    return this.u;
+  }
+
+  /** Pindah ke sebuah perhentian. Tetangga digulir halus, yang jauh dilarutkan langsung ke tujuan. */
   goTo(stop: number): void {
-    const rootTop = this.o.root.getBoundingClientRect().top + window.scrollY;
-    const y = rootTop + (restOf(stop) / LAST) * this.travel();
-    const far = Math.abs(restOf(stop) - this.u) > 1.3;
-    if (!far) {
-      window.scrollTo({ top: y, behavior: "smooth" });
+    const u = restOf(stop);
+    const gap = Math.abs(u - this.u);
+    if (gap > 1.3) {
+      this.jumpTo(u);
       return;
     }
-    const veil = this.o.veil;
-    veil.classList.add("is-on");
-    window.setTimeout(() => {
-      window.scrollTo({ top: y, behavior: "instant" as ScrollBehavior });
-      this.readScroll();
-      this.u = this.target;
-      this.dirty = true;
-      window.setTimeout(() => veil.classList.remove("is-on"), 90);
-    }, 190);
+    glideTo(this.bounds().top + (u / LAST) * this.travel(), Math.round(Math.min(1300, Math.max(700, 620 + gap * 560))));
+  }
+
+  /** Lompat jauh: gambar sekarang larut ke gambar tujuan, tanpa memutar adegan di antaranya. */
+  jumpTo(u: number): void {
+    this.cross = { from: this.u, start: performance.now() };
+    jumpScroll(this.bounds().top + (u / LAST) * this.travel());
+    this.readScroll();
+    this.u = this.target;
+    this.dirty = true;
+  }
+
+  /**
+   * Tahan film di satu posisi, di mana pun halaman sedang digulir. Dipakai navigasi yang melompati
+   * film: panggung tetap menampilkan gambar yang sama sementara halaman bergeser di bawahnya.
+   */
+  pin(u: number | null, dissolve = false): void {
+    const to = u ?? this.u;
+    if (dissolve && Math.abs(to - this.u) > 0.02) this.cross = { from: this.u, start: performance.now() };
+    this.pinned = to;
+    this.target = to;
+    this.u = to;
+    this.dirty = true;
+  }
+
+  /** dissolve: larutkan dari gambar yang ditahan ke gambar posisi gulir yang sebenarnya. */
+  release(dissolve = false): void {
+    if (this.pinned === null) return;
+    const from = this.u;
+    this.pinned = null;
+    this.readScroll();
+    this.u = this.target;
+    if (dissolve && Math.abs(from - this.u) > 0.02) this.cross = { from, start: performance.now() };
+    this.dirty = true;
   }
 
   setHover(index: number | null): void {
@@ -188,22 +227,11 @@ export class Engine {
     this.dirty = true;
   }
 
-  private spec(id: string, slug: string, k: number): PaintSpec {
-    const paint = paintBySlug(id, slug);
-    if (!paint.hex) return IDENTITY_PAINT;
-    const lin = srgbToLinear(paint.hex);
-    return { rgb: [lin[0] * k, lin[1] * k, lin[2] * k], lift: paint.lift, neutral: paint.neutral, gloss: paint.gloss };
-  }
-
   private paintState = (tex: string, now: number): PaintState | null => {
     const id = tex === "outro" ? CARS[0].id : tex;
     const sweep = this.sweeps.get(id);
     if (!sweep) return null;
-    const meta = PAINT[tex === "outro" ? "outro-b" : tex];
-    const hold = this.o.holdSweep ?? null;
-    const raw = hold !== null && sweep.from !== sweep.to ? hold : Math.min(Math.max((now - sweep.start) / SWEEP_MS, 0), 1);
-    const t = raw < 0.5 ? 2 * raw * raw : 1 - Math.pow(-2 * raw + 2, 2) / 2;
-    return { from: this.spec(id, sweep.from, meta.k), to: this.spec(id, sweep.to, meta.k), t: raw >= 1 ? 1 : t, src: meta.a };
+    return sweepState(id, tex === "outro" ? "outro-b" : tex, sweep, now, this.o.holdSweep ?? null);
   };
 
   private sweeping(now: number): boolean {
@@ -220,7 +248,7 @@ export class Engine {
     let moving = false;
     const gap = this.target - this.u;
     if (Math.abs(gap) > 0.0004) {
-      this.u += gap * (1 - Math.exp(-dt / 0.11));
+      this.u += gap * (1 - Math.exp(-dt / EASE_S));
       moving = true;
     } else if (gap !== 0) {
       this.u = this.target;
@@ -241,7 +269,7 @@ export class Engine {
       }
     }
     const sweeping = this.sweeping(now);
-    if (!moving && !this.dirty && !sweeping) return;
+    if (!moving && !this.dirty && !sweeping && !this.cross) return;
     this.dirty = false;
     this.render(now);
   };
@@ -257,13 +285,28 @@ export class Engine {
       topH: this.topH,
       dims: this.dims,
       weights: [(this.weights[0] * 3) / sum, (this.weights[1] * 3) / sum, (this.weights[2] * 3) / sum],
+      rows: atriumRows(this.o.portrait),
     };
     const frame = compose(this.u, env, SCRIPT);
-    this.shown = new Set(frame.layers.map((layer) => layer.tex));
+    let layers = frame.layers;
+    let old: Frame | null = null;
+    let mix = 1;
+    if (this.cross) {
+      const p = (now - this.cross.start) / CROSS_MS;
+      if (p >= 1) {
+        this.cross = null;
+      } else {
+        mix = easeInOut(p);
+        old = compose(this.cross.from, env, SCRIPT);
+        layers = [...old.layers, ...frame.layers.map((layer) => ({ ...layer, alpha: layer.alpha * mix }))];
+      }
+    }
+    const fromU = this.cross?.from ?? this.u;
+    this.shown = new Set(layers.map((layer) => layer.tex));
     for (const key of this.shown) if (!this.painter.isReady(key)) void this.painter.ensure(key);
     const amp = this.o.portrait ? 0 : 0.0055;
     const complete = this.painter.draw(
-      frame.layers,
+      layers,
       this.W,
       this.H,
       this.dims,
@@ -278,7 +321,7 @@ export class Engine {
     // teks di atas kanvas
     for (const el of this.overlays) {
       const k = Number(el.dataset.stop);
-      const p = presence(this.u, k, LAST);
+      const p = presence(this.u, k, LAST) * mix + (old ? presence(fromU, k, LAST) * (1 - mix) : 0);
       const on = p > 0.01;
       if (el.dataset.on !== (on ? "1" : "0")) {
         el.dataset.on = on ? "1" : "0";
@@ -293,7 +336,7 @@ export class Engine {
     }
     HALLS.forEach((_, h) => {
       const list = this.labels[h];
-      const panels = frame.panels && frame.panels.hall === h ? frame.panels : null;
+      const panels = frame.panels && frame.panels.hall === h ? frame.panels : old?.panels && old.panels.hall === h ? old.panels : null;
       list.forEach((el, i) => {
         if (!panels) return;
         const rect: Rect = panels.rects[i];

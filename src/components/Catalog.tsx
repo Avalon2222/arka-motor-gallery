@@ -5,7 +5,8 @@ import type { Copy } from "@/content/copy";
 import { BASE, type Lang } from "@/content/site";
 import { fmtPrice } from "@/lib/format";
 import { figureText, headline } from "@/lib/specs";
-import { openDossier, toggleCompare, useStore } from "@/lib/store";
+import { openStudio, toggleCompare, useStore } from "@/lib/store";
+import { SPIN } from "@/studio/turntable";
 import { Chips } from "./Chips";
 
 /** Foto mobil yang berganti warna dengan sapuan, bukan kedipan. */
@@ -116,7 +117,7 @@ export function Catalog({ lang, c }: { lang: Lang; c: Copy }) {
             const hallInfo = hallOf(car);
             return (
               <li className="card" key={car.id} style={{ "--i": index } as React.CSSProperties}>
-                <button type="button" className="card__media" onClick={() => openDossier(car.id)} aria-label={`${c.car.dossier}: ${car.marque} ${car.model}`}>
+                <button type="button" className="card__media" onClick={() => openStudio(car.id)} aria-label={`${c.car.studio}: ${car.marque} ${car.model}`}>
                   <Still id={car.id} small alt={`${car.marque} ${car.model}, ${paintBySlug(car.id, paint[car.id]).name}`} />
                   <span className="card__no">
                     {c.hall.word} {hallInfo.numeral}
@@ -152,8 +153,8 @@ export function Catalog({ lang, c }: { lang: Lang; c: Copy }) {
                         <i aria-hidden="true" />
                         {picked ? c.catalog.compareOn : c.catalog.compareAdd}
                       </button>
-                      <button type="button" className="link" onClick={() => openDossier(car.id)}>
-                        {c.catalog.details} <i aria-hidden="true">→</i>
+                      <button type="button" className="link" onClick={() => openStudio(car.id)}>
+                        {SPIN[car.id] ? c.catalog.details : c.car.studio} <i aria-hidden="true">→</i>
                       </button>
                     </div>
                   </div>

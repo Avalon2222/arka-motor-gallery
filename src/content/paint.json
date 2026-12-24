@@ -20,16 +20,6 @@
   ],
   "paints": [
    {
-    "slug": "giallo-modena",
-    "name": "Giallo Modena",
-    "hex": "#f3c300",
-    "source": false,
-    "finish": "gloss",
-    "lift": 0.639,
-    "neutral": 0.35,
-    "gloss": 1.0
-   },
-   {
     "slug": "rosso-corsa",
     "name": "Rosso Corsa",
     "hex": null,
@@ -38,6 +28,16 @@
     "lift": 0,
     "neutral": 0,
     "gloss": 1
+   },
+   {
+    "slug": "giallo-modena",
+    "name": "Giallo Modena",
+    "hex": "#f3c300",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.639,
+    "neutral": 0.35,
+    "gloss": 1.0
    },
    {
     "slug": "blu-corsa",
@@ -102,6 +102,16 @@
   ],
   "paints": [
    {
+    "slug": "giallo-auge",
+    "name": "Giallo Auge",
+    "hex": "#f4c116",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.632,
+    "neutral": 0.35,
+    "gloss": 1.0
+   },
+   {
     "slug": "verde-selvans",
     "name": "Verde Selvans",
     "hex": "#6aa51d",
@@ -120,16 +130,6 @@
     "lift": 0,
     "neutral": 0,
     "gloss": 1
-   },
-   {
-    "slug": "giallo-auge",
-    "name": "Giallo Auge",
-    "hex": "#f4c116",
-    "source": false,
-    "finish": "gloss",
-    "lift": 0.632,
-    "neutral": 0.35,
-    "gloss": 1.0
    },
    {
     "slug": "blu-eleos",
@@ -512,6 +512,16 @@
   ],
   "paints": [
    {
+    "slug": "santorini-black",
+    "name": "Santorini Black",
+    "hex": "#0b0b0d",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.004,
+    "neutral": 0.85,
+    "gloss": 0.92
+   },
+   {
     "slug": "ostuni-white",
     "name": "Ostuni Pearl White",
     "hex": "#eeece4",
@@ -530,16 +540,6 @@
     "lift": 0,
     "neutral": 0,
     "gloss": 1
-   },
-   {
-    "slug": "santorini-black",
-    "name": "Santorini Black",
-    "hex": "#0b0b0d",
-    "source": false,
-    "finish": "gloss",
-    "lift": 0.004,
-    "neutral": 0.85,
-    "gloss": 0.92
    },
    {
     "slug": "belgravia-green",
@@ -594,6 +594,16 @@
   ],
   "paints": [
    {
+    "slug": "crystal-white",
+    "name": "Crystal White Tricoat",
+    "hex": "#f1f0ea",
+    "source": false,
+    "finish": "gloss",
+    "lift": 0.9,
+    "neutral": 0.6,
+    "gloss": 1.0
+   },
+   {
     "slug": "black-raven",
     "name": "Black Raven",
     "hex": "#09090b",
@@ -612,16 +622,6 @@
     "lift": 0,
     "neutral": 0,
     "gloss": 1
-   },
-   {
-    "slug": "crystal-white",
-    "name": "Crystal White Tricoat",
-    "hex": "#f1f0ea",
-    "source": false,
-    "finish": "gloss",
-    "lift": 0.9,
-    "neutral": 0.6,
-    "gloss": 1.0
    },
    {
     "slug": "midnight-sky",

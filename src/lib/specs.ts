@@ -100,15 +100,15 @@ export function compareRows(cars: Car[], c: Copy, lang: Lang): Row[] {
   const plain = (key: string, label: string, text: (car: Car) => string): Row => ({ key, label, cells: cars.map(text), best: [] });
   return [
     num("price", c.compare.rowPrice, (car) => car.price, (car) => fmtPrice(car.price, lang), null),
-    plain("engine", c.dossier.engine, (car) => car.engine[lang]),
+    plain("engine", c.studio.engine, (car) => car.engine[lang]),
     num("power", c.car.power, (car) => car.power, (car) => `${fmtNum(car.power, lang)} ${car.powerUnit}`, "high"),
     num("torque", c.car.torque, (car) => car.torque, (car) => `${fmtNum(car.torque, lang)} Nm`, "high"),
     num("zero", c.car.zero, (car) => car.zero100, (car) => (car.zero100 === null ? c.car.notPublished : `${car.zeroApprox ? "±" : ""}${fmtNum(car.zero100, lang, 1)} ${c.car.sec}`), "low"),
     num("vmax", c.car.vmax, (car) => car.vmax, (car) => `${car.vmaxNote === "over" ? "> " : ""}${fmtNum(car.vmax, lang)} km/h${car.vmaxNote === "limited" ? ` (${c.car.limited})` : ""}`, "high"),
-    plain("gearbox", c.dossier.gearbox, (car) => car.gearbox[lang]),
-    plain("drive", c.dossier.drive, (car) => car.drive[lang]),
+    plain("gearbox", c.studio.gearbox, (car) => car.gearbox[lang]),
+    plain("drive", c.studio.drive, (car) => car.drive[lang]),
     num("seats", c.car.seats, (car) => car.seatsMax, (car) => car.seats[lang], "high"),
     num("length", c.car.length, (car) => car.length, (car) => `${fmtNum(car.length, lang)} mm`, null),
-    num("wheelbase", c.dossier.wheelbase, (car) => car.wheelbase, (car) => `${fmtNum(car.wheelbase, lang)} mm`, "high"),
+    num("wheelbase", c.studio.wheelbase, (car) => car.wheelbase, (car) => `${fmtNum(car.wheelbase, lang)} mm`, "high"),
   ];
 }
