@@ -10,7 +10,15 @@ import { SPIN } from "@/studio/turntable";
 import { Chips } from "./Chips";
 
 /** Foto mobil yang berganti warna dengan sapuan, bukan kedipan. */
-export function Still({ id, alt, small = false, eager = false }: { id: string; alt: string; small?: boolean; eager?: boolean }) {
+type StillProps = { id: string; alt: string; small?: boolean; eager?: boolean };
+
+/** Foto mobil dengan warna yang sedang dipilih. Tiap mobil punya pergantian warnanya sendiri. */
+export function Still(props: StillProps) {
+  // Kunci per mobil: saat mobilnya berganti, warna mobil sebelumnya tidak ikut terbawa.
+  return <StillOf key={props.id} {...props} />;
+}
+
+function StillOf({ id, alt, small = false, eager = false }: StillProps) {
   const slug = useStore((s) => s.paint[id]);
   const [base, setBase] = useState(slug);
   const [next, setNext] = useState<string | null>(null);
