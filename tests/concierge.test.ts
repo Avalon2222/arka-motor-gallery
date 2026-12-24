@@ -302,6 +302,20 @@ test("soal galeri, layanan, dan situs konsep", () => {
   assert.match(flat(ask("ada wa nya?").reply), /situs konsep/);
 });
 
+test("mobil dikenali tetapi pertanyaannya tidak: ditandai sebagai tebakan", () => {
+  for (const line of ["ferrari ada sunroof ga?", "sejarah lamborghini", "does the g63 have massage seats"]) {
+    const out = ask(line).reply;
+    assert.equal(out.guess, true, line);
+    assert.equal(out.cars?.length, 1, line);
+    assert.equal(out.fallback, undefined, line);
+  }
+  for (const line of ["ferrari", "lamborgini", "info g63 dong", "tell me about the mclaren", "kalau land cruiser gimana", "range rover sv", "harga ferrari", "ferrari biru", "tenaga wrangler berapa", "how fast is the lambo", "escalade muat berapa orang", "top speed mclaren berapa", "berapa harga defender", "0-100 g63", "what engine does the land cruiser have"]) {
+    assert.equal(ask(line).reply.guess, undefined, line);
+  }
+  assert.equal(talk(["ferrari", "ada sunroof?"]).reply.fallback, true, "tanpa nama mobil, yang tidak dikenali tetap diakui");
+  assert.equal(ask("ferrari sf90 ada?").reply.guess, undefined, "jawaban yang sudah punya catatan khusus bukan tebakan");
+});
+
 test("yang tidak dikenali diakui, bukan dikarang", () => {
   const out = ask("asdfgh qwerty").reply;
   assert.equal(out.fallback, true);

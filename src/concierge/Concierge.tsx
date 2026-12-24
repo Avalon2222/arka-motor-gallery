@@ -223,13 +223,14 @@ export function Concierge({ lang, c }: { lang: Lang; c: Copy }) {
         setMsgs((old) => [...old, { id: seq.current++, from: "bot", reply }]);
       };
       // Yang tidak terjawab dari data galeri diteruskan ke layanan AI; bila gagal, jawaban lokal yang tampil.
-      if (out.reply.fallback && AI_URL) {
+      if ((out.reply.fallback || out.reply.guess) && AI_URL) {
         const control = new AbortController();
         asking.current = control;
         void askAi(AI_URL, out.reply.lang, turns, control.signal).then((lines) => {
           if (asking.current !== control) return;
           asking.current = null;
-          say(lines ? { lang: out.reply.lang, text: lines, chips: out.reply.chips, ai: true } : out.reply);
+          // Kartu mobil dan tombol dari jawaban lokal tetap ikut; hanya teksnya yang diganti.
+          say(lines ? { ...out.reply, text: lines, ai: true, fallback: undefined, guess: undefined } : out.reply);
         });
         return;
       }

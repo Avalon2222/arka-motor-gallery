@@ -41,6 +41,8 @@ export interface Reply {
   ai?: boolean;
   /** Pertanyaannya tidak dikenali. */
   fallback?: boolean;
+  /** Mobilnya dikenali tetapi isi pertanyaannya tidak, jadi yang dijawab baru gambaran umumnya. */
+  guess?: boolean;
 }
 
 /** Ingatan percakapan: mobil terakhir yang dibahas. */
@@ -431,6 +433,39 @@ export function welcome(lang: Lang): Reply {
   };
 }
 
+/** Kata pengisi yang wajar muncul saat orang hanya menyebut mobilnya. */
+const FILLER = new Set(
+  "about adakah apakah bagaimana berapa bisa boleh buat ceritain ceritakan cerita dengan describe detail details dong explain gimana halo hello info informasi ingin jelasin jelaskan kalau kasih kayak lebih lihat liat mau mobil mobilnya please punya seperti show soal tahu tanya tell tentang this that tolong untuk what yang which would sekarang lengkap banget sekali sangat memang emang sebenarnya gitu begitu kira kirakira really actually currently today right could should there these those sama juga saja lagi kalo mana does have with good much many very will from your they them here just like need want make made also some more most than then into over only pake pakai dipake dipakai biar agar atau tapi dari pada jadi udah sudah belum bila akan lalu sini situ dulu baru aja nya"
+    .split(" "),
+);
+
+/** Potongan nama mobil, supaya "ferrari 296" tidak dihitung sebagai kata yang tidak dikenali. */
+const CAR_WORDS = new Set(CARS.flatMap((car) => [car.marque, car.model, SHORT[car.id], ...(ALIASES[car.id] ?? [])]).flatMap((name) => words(name).trim().split(" ")));
+
+/** Semua kata yang dikenali mesin jawaban ini. Yang berakhiran * cocok sebagai awalan. */
+const KNOWN = [...Object.values(K), ...Object.values(A), ...Object.values(NEED), ...Object.values(HALL_WORDS), ...Object.values(FAMILY_WORDS), EN_MARKS, ID_MARKS]
+  .flat()
+  .flatMap((phrase) => phrase.split(" "));
+const KNOWN_WORDS = new Set(KNOWN.filter((token) => !token.endsWith("*")));
+const KNOWN_STEMS = KNOWN.filter((token) => token.endsWith("*")).map((token) => token.slice(0, -1));
+
+/** Ada kata bermakna yang tidak ikut terjawab, misalnya "sunroof" pada "ferrari ada sunroof?". */
+function leftover(w: string): boolean {
+  return w
+    .trim()
+    .split(" ")
+    .some(
+      (token) =>
+        token.length >= 4 &&
+        !/\d/.test(token) &&
+        !FILLER.has(token) &&
+        !CAR_WORDS.has(token) &&
+        !KNOWN_WORDS.has(token) &&
+        !KNOWN_STEMS.some((stem) => token.startsWith(stem)) &&
+        !near(token, [...CAR_WORDS]),
+    );
+}
+
 function overview(car: Car, lang: Lang, note?: string): Reply {
   const hall = hallOf(car);
   const text = [
@@ -444,6 +479,7 @@ function overview(car: Car, lang: Lang, note?: string): Reply {
     cars: [car.id],
     actions: [act.studio(car, lang), act.visit([car], lang)],
     chips: [chip.colours(lang), chip.itsFinance(lang), chip.versus(car, lang), chip.itsSpec(lang)],
+    guess: note ? undefined : true,
   };
 }
 
@@ -552,7 +588,7 @@ function carAnswer(car: Car, attrs: Attr[], lang: Lang, note?: string): Reply {
   const chips = [chip.colours(lang), chip.itsFinance(lang), chip.versus(car, lang), chip.itsSpec(lang)].filter(
     (text) => !(picked.includes("colour") && text === chip.colours(lang)) && !(picked.includes("spec") && text === chip.itsSpec(lang)),
   );
-  return { lang, text, cars: [car.id], actions, chips };
+  return { lang, text, cars: [car.id], actions, chips, guess: note ? undefined : true };
 }
 
 function colourAnswer(car: Car, families: Family[], matte: boolean, lang: Lang, named?: Paint): Reply {
@@ -971,6 +1007,7 @@ export function answer(input: string, pageLang: Lang, ctx: Ctx = EMPTY): { reply
   const w = words(input);
   const lang = guessLang(input, pageLang);
   const done = (reply: Reply, next?: Partial<Ctx>): { reply: Reply; ctx: Ctx } => {
+    if (reply.guess && !leftover(w)) delete reply.guess;
     const cars = next?.cars ?? reply.cars ?? ctx.cars;
     const car = next?.car !== undefined ? next.car : reply.cars && reply.cars.length > 0 ? reply.cars[0] : ctx.car;
     return { reply, ctx: { car, cars } };
