@@ -20,6 +20,7 @@ test("lembar fakta memuat tiap mobil dengan harga, warna, dan cicilan yang sama 
   assert.match(sheet, /concept website/);
   assert.match(sheet, /not published by the maker/, "angka yang tidak dirilis pabrikan tidak dikarang");
   assert.match(sheet, /12 months at 3\.9%/);
+  assert.match(sheet, /Never say that a car has it, and never say that a car lacks it/, "yang tidak tertulis diperlakukan sebagai tidak diketahui");
 });
 
 test("giliran percakapan dipotong dan diakhiri pertanyaan baru", () => {

@@ -25,6 +25,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+        env:
+          NEXT_PUBLIC_CONCIERGE_AI: https://adfastones.com/api/concierge/arka
       - uses: actions/upload-pages-artifact@v4
         with:
           path: out

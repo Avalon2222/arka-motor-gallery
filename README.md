@@ -12,9 +12,9 @@
 
 ## 🇬🇧 In English
 
-Arka Motor Gallery is a concept website for a fictional luxury car showroom in South Jakarta. The page is a scroll-driven film: you enter a glass atrium at 9 am, walk through three halls (Sport, Terrain, Family) as the daylight moves from morning to dusk, and stop in front of nine cars. Every car can be repainted live in six colours with a sweep of light across the body. Click a car, in the film or in the catalogue, and it opens full screen in the studio: drag to turn it around, repaint it at any angle, and read its spec sheet without leaving the car. The colour you pick follows you into the catalogue, the comparison table and the booking ticket. A concierge in the corner answers questions about price, paint, instalments and which car fits, straight from the gallery's own data, and can open the studio or fill in the finance simulator for you.
+Arka Motor Gallery is a concept website for a fictional luxury car showroom in South Jakarta. The page is a scroll-driven film: you enter a glass atrium at 9 am, walk through three halls (Sport, Terrain, Family) as the daylight moves from morning to dusk, and stop in front of nine cars. Every car can be repainted live in six colours with a sweep of light across the body. Click a car, in the film or in the catalogue, and it opens full screen in the studio: drag to turn it around, repaint it at any angle, and read its spec sheet without leaving the car. The colour you pick follows you into the catalogue, the comparison table and the booking ticket. A concierge in the corner answers questions about price, paint, instalments and which car fits, straight from the gallery's own data, and can open the studio or fill in the finance simulator for you. Questions the data cannot answer go to an AI service that reads nothing but the gallery's own fact sheet.
 
-It is a static Next.js site with no backend. The film runs on a small hand-written WebGL compositor, and everything that can be computed (timeline, finance, booking, deep links) is plain TypeScript covered by tests. Indonesian is the default language, English lives at `/en/`.
+It is a static Next.js site with no backend of its own. The film runs on a small hand-written WebGL compositor, and everything that can be computed (timeline, finance, booking, deep links) is plain TypeScript covered by tests. Indonesian is the default language, English lives at `/en/`.
 
 This is a concept site, not an authorised dealer of any brand. Brand and model names belong to their owners and are used as examples. Visuals are illustrative renders, and prices and schedules are fictional.
 
@@ -64,11 +64,13 @@ Arka Motor Gallery adalah showroom fiktif di Jakarta Selatan. Proyek ini dibuat 
 
 **Putaran mobil.** Putaran bukan model 3D. Tiap mobil yang bisa diputar punya rangkaian 44 sampai 48 gambar dari sudut depan, samping, sampai belakang di hall yang sama, masing-masing dengan peta catnya sendiri. Saat mobil diam di sudut awal yang tampil adalah gambar hall beresolusi penuh; begitu digeser, `src/studio/turntable.ts` menukar bingkai sesuai sudut dan mengecatnya dengan shader yang sama dengan film, jadi warna pilihan tetap menempel di semua sudut. Hitungan tata letak, urutan muat, dan gerak lepas tangan ada di `src/studio/view.ts` dan ikut diuji.
 
-**Concierge.** Tidak ada model bahasa dan tidak ada server di baliknya. `src/concierge/brain.ts` adalah mesin jawaban murni: pertanyaan dirapikan menjadi kata, dicocokkan dengan nama mobil, warna, dan maksud (harga, cicilan, banding, peringkat, anggaran, kebutuhan), lalu jawabannya disusun dari data yang sama dengan halaman, jadi angkanya tidak bisa berbeda dari katalog atau simulasi. Salah ketik satu dua huruf tetap dikenali, pertanyaan lanjutan memakai mobil yang sedang dibahas, dan pertanyaan di luar isi galeri dijawab terus terang bahwa datanya tidak ada. Karena murni hitungan, seluruh percakapan diuji di Node, termasuk memastikan setiap saran lanjutan yang ditawarkan memang dimengerti.
+**Concierge.** Sebagian besar pertanyaan dijawab tanpa model bahasa dan tanpa server. `src/concierge/brain.ts` adalah mesin jawaban murni: pertanyaan dirapikan menjadi kata, dicocokkan dengan nama mobil, warna, dan maksud (harga, cicilan, banding, peringkat, anggaran, kebutuhan), lalu jawabannya disusun dari data yang sama dengan halaman, jadi angkanya tidak bisa berbeda dari katalog atau simulasi. Salah ketik satu dua huruf tetap dikenali, pertanyaan lanjutan memakai mobil yang sedang dibahas, dan pertanyaan di luar isi galeri dijawab terus terang bahwa datanya tidak ada. Karena murni hitungan, seluruh percakapan diuji di Node, termasuk memastikan setiap saran lanjutan yang ditawarkan memang dimengerti.
+
+Pertanyaan yang tidak terjawab dari data diteruskan ke layanan AI bila alamatnya diisi di `NEXT_PUBLIC_CONCIERGE_AI` saat build. Layanan itu hanya membaca lembar fakta yang dibuat situs ini sendiri di `/concierge.txt` (`src/concierge/facts.ts`), jawabannya diberi tanda "Dijawab AI", dan bila layanannya tidak aktif atau gagal, jawaban lokal yang tampil. Tanpa variabel itu tidak ada satu pun pertanyaan yang keluar dari browser.
 
 **Navigasi.** `src/lib/nav.ts` memutuskan cara berpindah antarbagian: meluncur biasa, atau melewati film dengan menahan gambarnya supaya perjalanan dari bawah ke atas tidak menghabiskan waktu di tiap adegan.
 
-**Tanpa server.** Situs ini diekspor sebagai berkas statis (`output: "export"`). Formulir kunjungan tidak mengirim data ke mana pun; tiketnya dibuat di browser.
+**Tanpa server sendiri.** Situs ini diekspor sebagai berkas statis (`output: "export"`). Formulir kunjungan tidak mengirim data ke mana pun; tiketnya dibuat di browser. Satu-satunya yang bisa keluar dari browser adalah pertanyaan concierge yang tidak terjawab dari data, dan itu hanya bila layanan AI diaktifkan.
 
 **Cadangan.** Bila perangkat meminta animasi dikurangi atau WebGL tidak tersedia, film diganti versi ringan berupa daftar hall dengan foto dan pilihan warna yang sama.
 
@@ -83,7 +85,7 @@ npm run dev        # http://localhost:3000
 
 ```bash
 npm run typecheck  # periksa tipe
-npm test           # 110 tes: film, studio, concierge, navigasi, cat, pembiayaan, jadwal, tautan, isi
+npm test           # 114 tes: film, studio, concierge, navigasi, cat, pembiayaan, jadwal, tautan, isi
 npm run build      # hasil statis di folder out/
 ```
 
