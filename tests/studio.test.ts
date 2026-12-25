@@ -21,6 +21,7 @@ test("data putaran cocok dengan berkasnya", () => {
     assert.ok(CARS.some((car) => car.id === id), `${id} bukan mobil di katalog`);
     assert.equal(spin.cx.length, spin.n, id);
     assert.ok(spin.home >= 0 && spin.home < spin.n, id);
+    assert.ok(spin.arc === undefined || spin.arc === "front", id);
     assert.ok(spin.n >= 24, `${id} terlalu sedikit bingkai untuk putaran yang halus`);
     assert.ok(spin.y0 >= 0 && spin.y0 + WINDOW_H <= PAINT[id].h + 1, `${id}: jendela keluar dari foto hall`);
     assert.ok(spin.top > 0 && spin.bottom < 1 && spin.top < spin.bottom, id);

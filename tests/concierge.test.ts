@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { ALIASES, EMPTY, SHORT, answer, familyOf, guessLang, starters, welcome, type Ctx, type Reply } from "../src/concierge/brain.ts";
 import { distance, has, near, readBudget, readDp, readTenor, words } from "../src/concierge/text.ts";
@@ -8,6 +9,7 @@ import { simulate } from "../src/lib/finance.ts";
 import { fmtPrice, fmtShort } from "../src/lib/format.ts";
 
 const ask = (text: string, lang: Lang = "id", ctx: Ctx = EMPTY) => answer(text, lang, ctx);
+const SPIN = JSON.parse(readFileSync(new URL("../src/content/spin.json", import.meta.url), "utf8")) as Record<string, { arc?: string }>;
 const flat = (reply: Reply) => reply.text.join(" ");
 
 /** Menjalankan percakapan berurutan dan mengembalikan jawaban terakhir. */
@@ -314,6 +316,18 @@ test("mobil dikenali tetapi pertanyaannya tidak: ditandai sebagai tebakan", () =
   }
   assert.equal(talk(["ferrari", "ada sunroof?"]).reply.fallback, true, "tanpa nama mobil, yang tidak dikenali tetap diakui");
   assert.equal(ask("ferrari sf90 ada?").reply.guess, undefined, "jawaban yang sudah punya catatan khusus bukan tebakan");
+});
+
+test("jawaban soal putaran mengikuti data putaran tiap mobil", () => {
+  for (const car of CARS) {
+    const text = flat(ask(`${car.marque} ${car.model} bisa diputar?`).reply);
+    const spin = SPIN[car.id];
+    if (!spin) assert.match(text, /sedang disiapkan/, car.id);
+    else if (spin.arc === "front") {
+      assert.match(text, /sisi depannya/, car.id);
+      assert.doesNotMatch(text, /sampai belakang/, car.id);
+    } else assert.match(text, /sampai belakang/, car.id);
+  }
 });
 
 test("yang tidak dikenali diakui, bukan dikarang", () => {

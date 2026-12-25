@@ -18,6 +18,8 @@ export interface SpinMeta {
   y0: number;
   /** true bila putarannya lingkaran penuh, false bila busur dengan dua ujung. */
   loop: boolean;
+  /** "front" bila busurnya baru mencakup sisi depan sampai samping depan; kosong bila sampai ke belakang. */
+  arc?: "front";
   /** Pusat mobil per bingkai, 0..1 dari lebar jendela. */
   cx: number[];
   /** Setengah lebar mobil yang terlebar, 0..1 dari lebar jendela. */

@@ -62,7 +62,7 @@ Arka Motor Gallery adalah showroom fiktif di Jakarta Selatan. Proyek ini dibuat 
 
 **Ganti warna.** Setiap mobil dirender dengan cat merah. Dari gambar itu dibuat peta cat: seberapa banyak tiap piksel berasal dari cat, dan sisanya (pantulan, bayangan, kaca) disimpan terpisah. Di browser, shader memisahkan piksel menjadi `cat × warna + sisa`, mengganti warnanya, lalu menyusunnya kembali. Karena pantulan tidak ikut diwarnai, hitam tetap berkilau dan putih tetap punya bayangan. Peta kedalaman dipakai untuk paralaks halus saat kursor bergerak.
 
-**Putaran mobil.** Putaran bukan model 3D. Tiap mobil yang bisa diputar punya rangkaian 44 sampai 48 gambar dari sudut depan, samping, sampai belakang di hall yang sama, masing-masing dengan peta catnya sendiri. Saat mobil diam di sudut awal yang tampil adalah gambar hall beresolusi penuh; begitu digeser, `src/studio/turntable.ts` menukar bingkai sesuai sudut dan mengecatnya dengan shader yang sama dengan film, jadi warna pilihan tetap menempel di semua sudut. Hitungan tata letak, urutan muat, dan gerak lepas tangan ada di `src/studio/view.ts` dan ikut diuji.
+**Putaran mobil.** Putaran bukan model 3D. Tiap mobil yang bisa diputar punya rangkaian 24 sampai 48 gambar di hall yang sama, dari sudut depan, samping, sampai belakang (sebagian baru sampai samping depan), masing-masing dengan peta catnya sendiri. Saat mobil diam di sudut awal yang tampil adalah gambar hall beresolusi penuh; begitu digeser, `src/studio/turntable.ts` menukar bingkai sesuai sudut dan mengecatnya dengan shader yang sama dengan film, jadi warna pilihan tetap menempel di semua sudut. Hitungan tata letak, urutan muat, dan gerak lepas tangan ada di `src/studio/view.ts` dan ikut diuji.
 
 **Concierge.** Sebagian besar pertanyaan dijawab tanpa model bahasa dan tanpa server. `src/concierge/brain.ts` adalah mesin jawaban murni: pertanyaan dirapikan menjadi kata, dicocokkan dengan nama mobil, warna, dan maksud (harga, cicilan, banding, peringkat, anggaran, kebutuhan), lalu jawabannya disusun dari data yang sama dengan halaman, jadi angkanya tidak bisa berbeda dari katalog atau simulasi. Salah ketik satu dua huruf tetap dikenali, pertanyaan lanjutan memakai mobil yang sedang dibahas, dan pertanyaan di luar isi galeri dijawab terus terang bahwa datanya tidak ada. Karena murni hitungan, seluruh percakapan diuji di Node, termasuk memastikan setiap saran lanjutan yang ditawarkan memang dimengerti.
 
@@ -85,7 +85,7 @@ npm run dev        # http://localhost:3000
 
 ```bash
 npm run typecheck  # periksa tipe
-npm test           # 115 tes: film, studio, concierge, navigasi, cat, pembiayaan, jadwal, tautan, isi
+npm test           # 116 tes: film, studio, concierge, navigasi, cat, pembiayaan, jadwal, tautan, isi
 npm run build      # hasil statis di folder out/
 ```
 

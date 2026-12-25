@@ -56,7 +56,7 @@ export const EMPTY: Ctx = { car: null, cars: [] };
 export const DEFAULT_DP = 30;
 export const DEFAULT_TENOR: Tenor = 48;
 
-const SPIN = spinData as unknown as Record<string, unknown>;
+const SPIN = spinData as unknown as Record<string, { arc?: string }>;
 
 /** Nama ringkas untuk tabel dan tombol. */
 export const SHORT: Record<string, string> = {
@@ -556,9 +556,12 @@ function attrText(car: Car, attr: Attr, lang: Lang): string {
     case "feature":
       return say(lang, `Yang istimewa dari ${name}: ${listing(car.features.map((f) => low(f.id)), lang)}.`, `What sets the ${name} apart: ${listing(car.features.map((f) => low(f.en)), lang)}.`);
     case "rotate":
-      return SPIN[car.id]
-        ? say(lang, `${name} bisa diputar di studio: geser mobilnya ke kiri atau kanan, dari sisi depan sampai belakang.`, `You can turn the ${name} in the studio: drag the car left or right, from its nose round to the tail.`)
-        : say(lang, `Putaran untuk ${name} sedang disiapkan. Di studio, mobilnya tetap bisa dilihat satu layar penuh dan diganti warnanya.`, `The turntable for the ${name} is still being prepared. In the studio you can still see it full screen and repaint it.`);
+      if (!SPIN[car.id]) {
+        return say(lang, `Putaran untuk ${name} sedang disiapkan. Di studio, mobilnya tetap bisa dilihat satu layar penuh dan diganti warnanya.`, `The turntable for the ${name} is still being prepared. In the studio you can still see it full screen and repaint it.`);
+      }
+      return SPIN[car.id].arc === "front"
+        ? say(lang, `${name} bisa diputar di studio: geser mobilnya ke kiri atau kanan untuk melihat sisi depannya dari beberapa sudut. Sudut belakangnya sedang disiapkan.`, `You can turn the ${name} in the studio: drag the car left or right to see its front from several angles. The rear angles are still being prepared.`)
+        : say(lang, `${name} bisa diputar di studio: geser mobilnya ke kiri atau kanan, dari sisi depan sampai belakang.`, `You can turn the ${name} in the studio: drag the car left or right, from its nose round to the tail.`);
     case "spec":
       return say(
         lang,
