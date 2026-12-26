@@ -1,7 +1,7 @@
 # Arka Motor Gallery
 
 [![CI](https://github.com/Avalon2222/arka-motor-gallery/actions/workflows/ci.yml/badge.svg)](https://github.com/Avalon2222/arka-motor-gallery/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-a67c3d.svg)](LICENSE)
+[![License: all rights reserved](https://img.shields.io/badge/license-all%20rights%20reserved-a67c3d.svg)](LICENSE)
 
 > **A glass pavilion, nine machines, one day of light.**
 > Situs showroom mobil mewah yang dijelajahi dengan gulir: masuk dari atrium, berjalan melewati tiga hall, lalu mengganti warna cat mobilnya langsung di tempat.
@@ -119,6 +119,6 @@ tests/          tes Node bawaan, tanpa pustaka tambahan
 
 ## Lisensi
 
-Kode di repositori ini berlisensi [MIT](LICENSE).
+Hak cipta dilindungi, bukan open source. Lihat [LICENSE](LICENSE).
 
 Dibuat oleh [ADFA STONES](https://adfastones.com).
