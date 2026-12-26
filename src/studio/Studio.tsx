@@ -14,6 +14,9 @@ import { SPIN, Turntable, type TurnInfo } from "./turntable";
 
 type Tab = "perf" | "dim" | "cabin";
 
+/** Penggeser berjalan dari kanan ke kiri, searah dengan mobil yang digeser. */
+const KEY_STEP: Record<string, number> = { ArrowLeft: 1, ArrowUp: 1, ArrowRight: -1, ArrowDown: -1, PageUp: 6, PageDown: -6, Home: -999, End: 999 };
+
 const WIDE = "(min-aspect-ratio: 3/2)";
 
 /**
@@ -66,7 +69,7 @@ export function Studio({ lang, c }: { lang: Lang; c: Copy }) {
       const input = range.current;
       if (input && state.n > 0) {
         input.max = String(state.n - 1);
-        input.value = String(Math.max(state.index, 0));
+        input.value = String(Math.max(state.pos, 0));
         input.setAttribute("aria-valuetext", `${c.studio.angle} ${Math.max(state.index, 0) + 1} / ${state.n}`);
       }
       turn.current?.style.setProperty("--loaded", String(state.loaded));
@@ -179,10 +182,18 @@ export function Studio({ lang, c }: { lang: Lang; c: Copy }) {
                   className="studio__range"
                   min={0}
                   max={spin!.n - 1}
-                  step={1}
+                  step={0.01}
                   defaultValue={spin!.home}
                   aria-label={c.studio.turn}
                   disabled={!ready}
+                  onKeyDown={(event) => {
+                    // langkah penggeser dibuat halus untuk jari; papan ketik tetap berjalan per sudut
+                    const by = KEY_STEP[event.key];
+                    if (by === undefined) return;
+                    event.preventDefault();
+                    setTouched(true);
+                    table.current?.nudge(by);
+                  }}
                   onInput={(event) => {
                     setTouched(true);
                     table.current?.seek(Number(event.currentTarget.value));

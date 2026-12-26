@@ -28,6 +28,8 @@ export interface SpinMeta {
   bottom: number;
   /** Bingkai yang sudutnya sama dengan foto hall. */
   home: number;
+  /** Lembar medan gerak antarbingkai (gerak.webp): susunan sel dan gerak terbesarnya, 0..1 dari ukuran bingkai. */
+  field: { cols: number; rows: number; gain: [number, number] };
 }
 
 /** Letak mobil di dalam jendela 16:9, semua 0..1 terhadap jendela kecuali y0. */
@@ -97,37 +99,16 @@ export function viewFor(W: number, H: number, win: Win, left = 0): View {
 }
 
 /**
- * Urutan muat: bingkai home, lalu putaran kasar di seluruh busur, lalu rapat di sekitar home
- * (untuk ayunan petunjuk), baru sisanya makin rapat.
+ * Urutan muat: dari bingkai home merambat ke luar. Putaran hanya berjalan melewati bingkai yang
+ * bersebelahan, jadi yang harus ada lebih dulu selalu tetangga terdekat.
  */
 export function loadOrder(n: number, home: number): number[] {
-  const seen = new Set<number>();
-  const out: number[] = [];
-  const push = (i: number) => {
-    if (i < 0 || i >= n || seen.has(i)) return;
-    seen.add(i);
-    out.push(i);
-  };
-  const sweep = (stride: number, reach: number) => {
-    for (let d = stride; d <= reach; d += stride) {
-      push(home + d);
-      push(home - d);
-    }
-  };
-  push(home);
-  sweep(8, n);
-  sweep(1, 8);
-  for (const stride of [4, 2, 1]) sweep(stride, n);
-  return out;
-}
-
-/** Bingkai siap pakai yang paling dekat dengan yang diminta, atau -1 bila belum ada satu pun. */
-export function nearestReady(ready: boolean[], want: number): number {
-  for (let d = 0; d < ready.length; d++) {
-    if (ready[want - d]) return want - d;
-    if (ready[want + d]) return want + d;
+  const out = [home];
+  for (let d = 1; d < n; d++) {
+    if (home + d < n) out.push(home + d);
+    if (home - d >= 0) out.push(home - d);
   }
-  return -1;
+  return out;
 }
 
 /** Jarak geser (piksel) untuk satu bingkai: satu sapuan jari di ponsel kira-kira menghabiskan seluruh busur. */
@@ -135,29 +116,78 @@ export function pxPerFrame(W: number, n: number): number {
   return clamp((W * 0.86) / n, 7, 22);
 }
 
-export interface Motion {
-  pos: number;
-  vel: number;
+/** Lama luncuran setelah dilepas (detik); luncurannya sendiri meluruh secara eksponensial. */
+export const GLIDE_S = 0.32;
+
+/**
+ * Tempat mobil akan berhenti bila dilepas di pos dengan kecepatan vel (bingkai per detik).
+ * Selalu bingkai utuh, dan di dekat home ditarik ke home supaya foto tajamnya kembali.
+ */
+export function landing(pos: number, vel: number, n: number, home: number): number {
+  const to = clamp(pos + vel * GLIDE_S, 0, n - 1);
+  return Math.abs(to - home) < 1.4 ? home : Math.round(to);
 }
 
 /**
- * Satu langkah gerak setelah dilepas: meluncur dengan sisa kecepatan, berhenti di ujung busur,
- * lalu duduk di bingkai terdekat. Di dekat home ia ditarik ke home supaya foto tajamnya kembali.
+ * Seberapa jauh pos boleh bergerak menuju want: berhenti di bingkai terakhir yang sudah siap,
+ * supaya gerak menunggu dan tidak pernah meloncati sudut.
  */
-export function coast(m: Motion, dt: number, n: number, home: number, loop: boolean): Motion {
-  let { pos, vel } = m;
-  if (Math.abs(vel) > 0.6) {
-    pos += vel * dt;
-    vel *= Math.exp(-dt / 0.3);
-    if (loop) {
-      pos = ((pos % n) + n) % n;
-    } else if (pos <= 0 || pos >= n - 1) {
-      pos = clamp(pos, 0, n - 1);
-      vel = 0;
-    }
-    return { pos, vel };
+export function advance(pos: number, want: number, has: (i: number) => boolean): number {
+  let p = pos;
+  while (p !== want) {
+    const up = want > p;
+    const i = up ? Math.floor(p) : Math.ceil(p) - 1;
+    if (!has(i) || !has(i + 1)) return p;
+    const edge = up ? i + 1 : i;
+    p = up ? Math.min(want, edge) : Math.max(want, edge);
   }
-  const rest = Math.abs(pos - home) < 1.4 ? home : clamp(Math.round(pos), 0, n - 1);
-  const next = pos + (rest - pos) * (1 - Math.exp(-dt / 0.09));
-  return { pos: Math.abs(rest - next) < 0.004 ? rest : next, vel: 0 };
+  return p;
+}
+
+/** Ayunan petunjuk: ke sisi busur yang lebih panjang, paling banyak enam bingkai. */
+export const SWING_MS = 2600;
+
+export function swingReach(spin: SpinMeta): number {
+  const after = spin.n - 1 - spin.home;
+  return after >= spin.home ? Math.min(6, after) : -Math.min(6, spin.home);
+}
+
+/** Letak ayunan pada waktu p (0..1): berangkat dan kembali pelan, tanpa hentakan di kedua ujungnya. */
+export function swingAt(spin: SpinMeta, p: number): number {
+  const s = Math.sin(Math.PI * clamp(p, 0, 1));
+  return spin.home + swingReach(spin) * s * s;
+}
+
+/** Kamera di dalam foto hall: titik tengah dunia dan piksel layar per piksel dunia. */
+export interface WorldCam {
+  cx: number;
+  cy: number;
+  scale: number;
+}
+
+/**
+ * Kamera film selama mobil diputar. Di sudut awal sama persis dengan kamera foto hall; makin jauh
+ * diputar, layar yang sempit mundur dan mengikuti mobil secukupnya supaya bodinya tetap utuh.
+ * Hanya bergantung pada sudut, jadi tidak ada gerak kamera yang berjalan sendiri.
+ *
+ * left: lebar panel teks di sisi kiri (piksel). Bila ada, mobil digeser ke ruang di kanannya, dan
+ * kamera boleh melewati tepi foto sedikit (sisanya dicerminkan penggambar, tersembunyi di balik panel).
+ */
+export function turnCam(base: WorldCam, w: number, spin: SpinMeta, pos: number, left = 0): WorldCam {
+  const away = clamp(Math.abs(pos - spin.home) / 10, 0, 1);
+  const t = away * away * (3 - 2 * away);
+  const win = winAt(spin, pos);
+  const half = win.half * WORLD_W;
+  const least = (w / WORLD_W) * (left > 0 ? 0.87 : 1);
+  const fit = Math.min(base.scale, Math.max((w - left) / (2 * half * 1.04), least));
+  const scale = base.scale * Math.pow(fit / base.scale, t);
+  // tinggi mobil di layar ditahan di tempatnya
+  const mid = win.y0 + ((win.top + win.bottom) / 2) * WINDOW_H;
+  const cy = mid - ((mid - base.cy) * base.scale) / scale;
+  const seen = w / (2 * scale);
+  const car = win.cx * WORLD_W;
+  const goal = clamp(base.cx, car + half * 1.02 - seen, car - half * 1.02 + seen - left / scale);
+  // melewati tepi hanya ke kiri: di kanan mobilnya sendiri yang akan tercermin
+  const spare = left > 0 ? 0.13 * WORLD_W : 0;
+  return { scale, cx: Math.min(Math.max(base.cx + (goal - base.cx) * t, seen - spare), WORLD_W - seen), cy };
 }

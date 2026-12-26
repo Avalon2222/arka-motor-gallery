@@ -855,6 +855,79 @@ select {
     linear-gradient(90deg, rgba(12, 11, 10, 0.55) 0%, rgba(12, 11, 10, 0.12) 40%, rgba(12, 11, 10, 0) 58%);
 }
 
+/* bidang geser di atas mobil: mendatar memutar mobil, tegak tetap menggulir halaman */
+
+.turnpad {
+  position: absolute;
+  left: calc(clamp(20px, 4.4vw, 72px) + min(408px, 34vw));
+  right: 0;
+  top: var(--top-h);
+  bottom: 0;
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+  outline: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.turnpad[data-drag="1"] {
+  cursor: grabbing;
+}
+
+.turnpad--soon {
+  cursor: default;
+}
+
+.turnpad__hint {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(22px, 4vh, 40px);
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 16px;
+  border: 1px solid rgba(217, 189, 139, 0.3);
+  border-radius: 999px;
+  background: rgba(14, 12, 10, 0.5);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--light);
+  pointer-events: none;
+  transition: opacity 0.5s;
+}
+
+.turnpad__hint svg {
+  color: var(--brass-2);
+}
+
+.turnpad:focus-visible .turnpad__hint {
+  border-color: var(--brass-2);
+  box-shadow: 0 0 0 2px var(--brass-2);
+}
+
+.turnpad--soon .turnpad__hint {
+  color: var(--light-2);
+  border-color: rgba(243, 238, 228, 0.16);
+}
+
+.turnpad[data-drag="1"] .turnpad__hint {
+  opacity: 0;
+}
+
+.stage__ui[data-turned="1"] .turnpad:not(.turnpad--soon, :focus-visible) .turnpad__hint {
+  opacity: 0.62;
+}
+
+.stage__ui[data-turned="1"] .turnpad[data-drag="1"] .turnpad__hint {
+  opacity: 0;
+}
+
 .chapter {
   position: absolute;
   z-index: 2;
@@ -1196,6 +1269,19 @@ select {
     display: block;
     background: linear-gradient(180deg, rgba(12, 11, 10, 0.86) 0%, rgba(12, 11, 10, 0.68) 11%, rgba(12, 11, 10, 0.4) 19%, rgba(12, 11, 10, 0) 31%);
   }
+  .turnpad {
+    left: 0;
+    bottom: auto;
+    height: calc(var(--top) - var(--top-h));
+  }
+  .turnpad__hint {
+    left: 14px;
+    bottom: 22px;
+    transform: none;
+    padding: 6px 12px;
+    gap: 8px;
+    font-size: 0.58rem;
+  }
   .chapter {
     left: 20px;
     right: 44px;
@@ -1451,6 +1537,9 @@ select {
 @media (min-aspect-ratio: 9/10) and (max-width: 900px) {
   .plate {
     width: min(360px, 44vw);
+  }
+  .turnpad {
+    left: calc(clamp(20px, 4.4vw, 72px) + min(360px, 44vw));
   }
 }
 

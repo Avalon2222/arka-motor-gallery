@@ -2,6 +2,7 @@
  * Susunan film: dari posisi gulir (u) ke daftar lapisan gambar yang digambar di kanvas.
  * Berkas ini murni hitungan, tanpa DOM, supaya bisa diuji.
  */
+import type { SpinDraw } from "./gl.ts";
 
 export type StopKind = "hero" | "car" | "outro";
 
@@ -108,6 +109,14 @@ export interface Layer {
   wipe: number | null;
   /** Rentang sapuan di layar (0..1) mengikuti badan mobil. */
   span: [number, number];
+  /** Terisi bila lapisan ini mobil yang sedang diputar, bukan foto hall. */
+  spin?: SpinDraw;
+  /** Ukuran gambar bila berbeda dari tekstur kuncinya. */
+  size?: { w: number; h: number };
+  /** Tepi atas dan bawah yang memudar, 0..1 dari tinggi gambar. Atas negatif: gambarnya dicerminkan ke atas. */
+  feather?: [number, number];
+  /** Pengali paralaks kursor, 1 bila kosong. */
+  still?: number;
 }
 
 /** Satu barisan mobil di foto atrium: pusat dan lebarnya, ternormalisasi terhadap foto. */

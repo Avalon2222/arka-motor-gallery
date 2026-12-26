@@ -560,8 +560,8 @@ function attrText(car: Car, attr: Attr, lang: Lang): string {
         return say(lang, `Putaran untuk ${name} sedang disiapkan. Di studio, mobilnya tetap bisa dilihat satu layar penuh dan diganti warnanya.`, `The turntable for the ${name} is still being prepared. In the studio you can still see it full screen and repaint it.`);
       }
       return SPIN[car.id].arc === "front"
-        ? say(lang, `${name} bisa diputar di studio: geser mobilnya ke kiri atau kanan untuk melihat sisi depannya dari beberapa sudut. Sudut belakangnya sedang disiapkan.`, `You can turn the ${name} in the studio: drag the car left or right to see its front from several angles. The rear angles are still being prepared.`)
-        : say(lang, `${name} bisa diputar di studio: geser mobilnya ke kiri atau kanan, dari sisi depan sampai belakang.`, `You can turn the ${name} in the studio: drag the car left or right, from its nose round to the tail.`);
+        ? say(lang, `${name} bisa diputar, langsung di film galeri atau di studio: geser mobilnya ke kiri atau kanan untuk melihat sisi depannya dari beberapa sudut. Sudut belakangnya sedang disiapkan.`, `You can turn the ${name}, right in the gallery film or in the studio: drag the car left or right to see its front from several angles. The rear angles are still being prepared.`)
+        : say(lang, `${name} bisa diputar, langsung di film galeri atau di studio: geser mobilnya ke kiri atau kanan, dari sisi depan sampai belakang.`, `You can turn the ${name}, right in the gallery film or in the studio: drag the car left or right, from its nose round to the tail.`);
     case "spec":
       return say(
         lang,

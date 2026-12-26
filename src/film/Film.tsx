@@ -9,6 +9,7 @@ import { fmtPrice } from "@/lib/format";
 import { setFilm } from "@/lib/nav";
 import { headline } from "@/lib/specs";
 import { addVisitCar, getState, openStudio, subscribe, useStore } from "@/lib/store";
+import { SPIN } from "@/studio/player";
 import { Engine, LAST, SCRIPT } from "./engine";
 
 type Mode = "film" | "static";
@@ -59,6 +60,7 @@ export function Film({ lang, c }: { lang: Lang; c: Copy }) {
         ui: ui.current,
         portrait,
         getPaint: (id) => getState().paint[id],
+        lite: (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true,
         holdSweep: holdFromUrl(),
         onActive: setActive,
         onLive: () => setLive(true),
@@ -171,8 +173,32 @@ export function Film({ lang, c }: { lang: Lang; c: Copy }) {
 function CarStop({ k, car, slot, lang, c, live }: { k: number; car: Car; slot: number; lang: Lang; c: Copy; live: boolean }) {
   const hall = hallOf(car);
   const figs = headline(car, c);
+  const spin = SPIN[car.id];
   return (
     <article className="ov ov--car" data-stop={k} data-chapter={slot === 0 ? "1" : undefined} style={{ visibility: "hidden", opacity: 0 }}>
+      {spin ? (
+        <div
+          className="turnpad"
+          data-turnpad=""
+          role="slider"
+          tabIndex={0}
+          aria-label={`${c.studio.turn}: ${car.marque} ${car.model}`}
+          aria-valuemin={1}
+          aria-valuemax={spin.n}
+          aria-valuenow={spin.home + 1}
+        >
+          <p className="turnpad__hint" aria-hidden="true">
+            <svg viewBox="0 0 34 14" width="30" height="12">
+              <path d="M6 2L1.5 7 6 12M28 2l4.5 5L28 12M2 7h30" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <span>{c.studio.drag}</span>
+          </p>
+        </div>
+      ) : (
+        <div className="turnpad turnpad--soon">
+          <p className="turnpad__hint">{c.car.turnSoon}</p>
+        </div>
+      )}
       {slot === 0 && (
         <div className="chapter">
           <p className="eyebrow">
