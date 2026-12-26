@@ -212,8 +212,13 @@ export async function openBlob(blob: Blob, options?: ImageBitmapOptions): Promis
   return image;
 }
 
+/** Unduh dan buka satu gambar; gangguan sesaat di server dicoba sekali lagi. */
 async function openImage(url: string): Promise<ImageBitmap | HTMLImageElement> {
-  const res = await fetch(url);
+  let res = await fetch(url).catch(() => null);
+  if (!res?.ok) {
+    await new Promise((done) => setTimeout(done, 700));
+    res = await fetch(url);
+  }
   if (!res.ok) throw new Error(`${res.status} ${url}`);
   return openBlob(await res.blob());
 }
