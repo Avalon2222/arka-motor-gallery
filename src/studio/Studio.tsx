@@ -11,11 +11,12 @@ import { figureText, headline } from "@/lib/specs";
 import { addVisitCar, getState, openStudio, setFinanceCar, subscribe, useStore } from "@/lib/store";
 import { buildDeep } from "@/lib/url";
 import { SPIN, Turntable, type TurnInfo } from "./turntable";
+import { dragSense } from "./view.ts";
 
 type Tab = "perf" | "dim" | "cabin";
 
-/** Penggeser berjalan dari kanan ke kiri, searah dengan mobil yang digeser. */
-const KEY_STEP: Record<string, number> = { ArrowLeft: 1, ArrowUp: 1, ArrowRight: -1, ArrowDown: -1, PageUp: 6, PageDown: -6, Home: -999, End: 999 };
+/** Panah kiri dan kanan mengikuti arah geseran mobil, lihat dragSense. */
+const KEY_STEP: Record<string, number> = { ArrowLeft: -1, ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, PageUp: 6, PageDown: -6, Home: -999, End: 999 };
 
 const WIDE = "(min-aspect-ratio: 3/2)";
 
@@ -180,6 +181,7 @@ export function Studio({ lang, c }: { lang: Lang; c: Copy }) {
                   ref={range}
                   type="range"
                   className="studio__range"
+                  dir={dragSense(spin!) === 1 ? "ltr" : "rtl"}
                   min={0}
                   max={spin!.n - 1}
                   step={0.01}
@@ -192,7 +194,7 @@ export function Studio({ lang, c }: { lang: Lang; c: Copy }) {
                     if (by === undefined) return;
                     event.preventDefault();
                     setTouched(true);
-                    table.current?.nudge(by);
+                    table.current?.nudge(event.key === "ArrowLeft" || event.key === "ArrowRight" ? by * dragSense(spin!) : by);
                   }}
                   onInput={(event) => {
                     setTouched(true);

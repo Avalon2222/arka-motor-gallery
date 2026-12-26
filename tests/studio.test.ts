@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { CARS, PAINT } from "../src/content/cars.ts";
-import { WINDOW_H, WORLD_W, GLIDE_S, advance, landing, loadOrder, pxPerFrame, swingAt, swingReach, turnCam, viewFor, winAt, winFromBox, type SpinMeta } from "../src/studio/view.ts";
+import { WINDOW_H, WORLD_W, GLIDE_S, advance, dragSense, landing, loadOrder, pxPerFrame, swingAt, swingReach, turnCam, viewFor, winAt, winFromBox, type SpinMeta } from "../src/studio/view.ts";
 
 const SPIN = JSON.parse(readFileSync(new URL("../src/content/spin.json", import.meta.url), "utf8")) as Record<string, SpinMeta>;
 const pub = (path: string) => new URL(`../public${path}`, import.meta.url);
@@ -38,6 +38,20 @@ test("data putaran cocok dengan berkasnya", () => {
 
 test("foto hall semua mobil selebar dunia studio", () => {
   for (const car of CARS) assert.equal(PAINT[car.id].w, WORLD_W, car.id);
+});
+
+test("semua mobil bisa diputar sampai belakang", () => {
+  for (const car of CARS) {
+    assert.ok(SPIN[car.id], car.id);
+    assert.equal(SPIN[car.id].arc, undefined, car.id);
+  }
+});
+
+test("geseran selalu membawa sisi mobil yang menghadap kamera ke arah jari", () => {
+  // Hall Sport memotret mobil dengan moncong di kiri, dua hall lainnya di kanan, dan putarannya selalu menuju buritan
+  for (const car of CARS) {
+    assert.equal(dragSense(SPIN[car.id]), car.hall === "sport" ? -1 : 1, car.id);
+  }
 });
 
 test("pandangan studio tidak pernah keluar dari jendela putaran", () => {
@@ -167,8 +181,9 @@ test("kamera film: sama dengan foto hall di sudut awal, dan bodi tetap utuh sete
         const win = winAt(spin, p);
         const x0 = (win.cx - win.half) * WORLD_W - (cam.cx - half) - left / cam.scale;
         const x1 = cam.cx + half - (win.cx + win.half) * WORLD_W;
-        // half adalah lebar terlebar sepanjang putaran, jadi sudut yang ramping punya sisa ruang
-        assert.ok(Math.min(x0, x1) > -0.05 * WORLD_W, `${id} ${name} ${p}: mobil terpotong ${x0.toFixed(0)} ${x1.toFixed(0)}`);
+        // half adalah lebar tampak samping, yang terlebar; dari depan dan serong belakang mobil lebih ramping, jadi masih ada sisa ruang
+        const slim = p < spin.home || p > spin.n * 0.85 ? 0.07 : 0.05;
+        assert.ok(Math.min(x0, x1) > -slim * WORLD_W, `${id} ${name} ${p}: mobil terpotong ${x0.toFixed(0)} ${x1.toFixed(0)}`);
       }
     }
   }

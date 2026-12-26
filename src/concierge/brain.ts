@@ -1184,7 +1184,9 @@ export function answer(input: string, pageLang: Lang, ctx: Ctx = EMPTY): { reply
     const turning = CARS.filter((car) => SPIN[car.id]);
     return done({
       lang,
-      text: [say(lang, `Di studio, mobil bisa diputar dengan menggesernya ke kiri atau kanan. Saat ini yang bisa diputar: ${listing(turning.map(full), lang)}. Putaran mobil lainnya sedang disiapkan.`, `In the studio you turn a car by dragging it left or right. Right now these can be turned: the ${listing(turning.map(full), lang)}. The others are still being prepared.`)],
+      text: [turning.length === CARS.length
+        ? say(lang, "Semua mobil bisa diputar dari sisi depan sampai belakang, langsung di film galeri atau di studio: cukup geser mobilnya ke kiri atau kanan.", "Every car can be turned from its nose round to the tail, right in the gallery film or in the studio: just drag it left or right.")
+        : say(lang, `Mobil bisa diputar dengan menggesernya ke kiri atau kanan. Saat ini yang bisa diputar: ${listing(turning.map(full), lang)}. Putaran mobil lainnya sedang disiapkan.`, `You turn a car by dragging it left or right. Right now these can be turned: the ${listing(turning.map(full), lang)}. The others are still being prepared.`)],
       actions: turning.slice(0, 2).map((car) => act.studio(car, lang)),
       chips: turning.slice(0, 3).map((car) => chip.about(car, lang)),
     });

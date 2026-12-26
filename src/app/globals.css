@@ -2169,7 +2169,6 @@ html.is-locked {
   margin: 0;
   background: transparent;
   cursor: pointer;
-  direction: rtl;
 }
 
 .studio .studio__range:disabled {

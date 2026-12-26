@@ -20,6 +20,8 @@ export interface SpinMeta {
   loop: boolean;
   /** "front" bila busurnya baru mencakup sisi depan sampai samping depan; kosong bila sampai ke belakang. */
   arc?: "front";
+  /** Sisi moncong di foto hall. "right" berarti nomor bingkai naik saat sisi yang menghadap kamera bergerak ke kanan. */
+  nose?: "right";
   /** Pusat mobil per bingkai, 0..1 dari lebar jendela. */
   cx: number[];
   /** Setengah lebar mobil yang terlebar, 0..1 dari lebar jendela. */
@@ -114,6 +116,11 @@ export function loadOrder(n: number, home: number): number[] {
 /** Jarak geser (piksel) untuk satu bingkai: satu sapuan jari di ponsel kira-kira menghabiskan seluruh busur. */
 export function pxPerFrame(W: number, n: number): number {
   return clamp((W * 0.86) / n, 7, 22);
+}
+
+/** Arah bingkai untuk geseran ke kanan, supaya sisi mobil yang menghadap kamera selalu ikut jari. */
+export function dragSense(spin: SpinMeta): 1 | -1 {
+  return spin.nose === "right" ? 1 : -1;
 }
 
 /** Lama luncuran setelah dilepas (detik); luncurannya sendiri meluruh secara eksponensial. */

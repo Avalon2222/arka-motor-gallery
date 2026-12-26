@@ -7,7 +7,7 @@ import { Painter, type PaintState, type TexInfo } from "./gl.ts";
 import { SWEEP_MS, sweepState, type Sweep } from "./paints.ts";
 import { glideTo, jumpScroll } from "../lib/glide.ts";
 import { SPIN, SpinPlayer } from "../studio/player.ts";
-import { WINDOW_H, WORLD_W, pxPerFrame, turnCam, type WorldCam } from "../studio/view.ts";
+import { WINDOW_H, WORLD_W, dragSense, pxPerFrame, turnCam, type WorldCam } from "../studio/view.ts";
 import { activeStop, buildStops, compose, easeInOut, frontRow, presence, phaseOf, restOf, type Dims, type Env, type Frame, type Layer, type Script } from "./timeline.ts";
 
 export const SCRIPT: Script = { stops: buildStops(HALLS), halls: HALLS };
@@ -152,10 +152,10 @@ export class Engine {
         drag.pad.dataset.drag = "1";
         ui.dataset.turned = "1";
       }
-      const per = pxPerFrame(this.W, turn.player.spin.n);
-      turn.player.dragTo(drag.pos - (event.clientX - drag.x) / per);
+      const per = pxPerFrame(this.W, turn.player.spin.n) * dragSense(turn.player.spin);
+      turn.player.dragTo(drag.pos + (event.clientX - drag.x) / per);
       const dt = Math.max(event.timeStamp - drag.lastT, 1) / 1000;
-      drag.vel = drag.vel * 0.6 - ((event.clientX - drag.lastX) / per / dt) * 0.4;
+      drag.vel = drag.vel * 0.6 + ((event.clientX - drag.lastX) / per / dt) * 0.4;
       drag.lastX = event.clientX;
       drag.lastT = event.timeStamp;
     };
@@ -174,12 +174,12 @@ export class Engine {
     };
     const onKey = (event: KeyboardEvent) => {
       const pad = padOf(event);
-      const by = { ArrowLeft: 1, ArrowRight: -1, Home: -999, End: 999 }[event.key];
+      const by = { ArrowLeft: -1, ArrowRight: 1, Home: -999, End: 999 }[event.key];
       if (!pad || by === undefined) return;
       const turn = this.turnAt(stopOf(pad));
       if (!turn) return;
       event.preventDefault();
-      turn.player.nudge(by);
+      turn.player.nudge(Math.abs(by) === 1 ? by * dragSense(turn.player.spin) : by);
       ui.dataset.turned = "1";
     };
     stage.addEventListener("pointerdown", onDown);

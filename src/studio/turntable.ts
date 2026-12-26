@@ -9,7 +9,7 @@ import { Painter, type PaintState, type TexInfo } from "../film/gl.ts";
 import { SWEEP_MS, sweepState, type Sweep } from "../film/paints.ts";
 import type { Layer } from "../film/timeline.ts";
 import { SPIN, SpinPlayer } from "./player.ts";
-import { WINDOW_H, WORLD_W, pxPerFrame, viewFor, winAt, winFromBox, type SpinMeta, type Win } from "./view.ts";
+import { WINDOW_H, WORLD_W, dragSense, pxPerFrame, viewFor, winAt, winFromBox, type SpinMeta, type Win } from "./view.ts";
 
 export { SPIN };
 
@@ -106,11 +106,10 @@ export class Turntable {
         drag.pos = player.grab();
         stage.dataset.drag = "1";
       }
-      const per = pxPerFrame(this.W, player.spin.n);
-      // geser ke kiri = kamera berjalan ke arah buritan = nomor bingkai naik
-      player.dragTo(drag.pos - (event.clientX - drag.x) / per);
+      const per = pxPerFrame(this.W, player.spin.n) * dragSense(player.spin);
+      player.dragTo(drag.pos + (event.clientX - drag.x) / per);
       const dt = Math.max(event.timeStamp - drag.lastT, 1) / 1000;
-      drag.vel = drag.vel * 0.6 - ((event.clientX - drag.lastX) / per / dt) * 0.4;
+      drag.vel = drag.vel * 0.6 + ((event.clientX - drag.lastX) / per / dt) * 0.4;
       drag.lastX = event.clientX;
       drag.lastT = event.timeStamp;
       this.dirty = true;

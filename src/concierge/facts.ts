@@ -37,7 +37,7 @@ export function factSheet(): string {
     `${site.name} is a concept website made by ${site.maker.name} (${site.maker.url}). The gallery is fictional and is not an authorised dealer of any brand.`,
     "Nothing is really sold here: there are no real payments, test drives, stock or deliveries, and the booking form only creates a ticket in the visitor's browser. Prices are illustrative, in Indonesian rupiah (IDR).",
     `Place: a glass pavilion in the ${site.area.en} (fictional address). Opening hours: ${site.hours.en}.`,
-    "The site: a scroll film through the gallery, a catalogue, a comparison table for up to three cars, a finance simulator and a private viewing ticket. Every car can be repainted live in six colours and opened full screen in the studio; some cars can be rotated there.",
+    "The site: a scroll film through the gallery, a catalogue, a comparison table for up to three cars, a finance simulator and a private viewing ticket. Every car can be repainted live in six colours and opened full screen in the studio. Every car can be turned from its nose round to the tail by dragging it left or right, in the film and in the studio.",
     "",
     "HOW TO USE THESE FACTS",
     "- Anything not written here is unknown. When asked about a feature, option, figure or service that is not listed, say that the gallery's data does not mention it. Never say that a car has it, and never say that a car lacks it.",
