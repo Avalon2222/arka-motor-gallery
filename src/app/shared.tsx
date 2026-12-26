@@ -27,6 +27,8 @@ export function metadataFor(lang: Lang): Metadata {
     title: text.title,
     description: text.description,
     applicationName: site.name,
+    // Demo untuk bisnis fiktif, jadi tidak perlu muncul di mesin pencari.
+    robots: { index: false, follow: false },
     alternates: { canonical: path, languages: { id: home, en: english } },
     formatDetection: { telephone: false, date: false, address: false, email: false },
     openGraph: {
