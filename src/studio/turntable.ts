@@ -182,7 +182,8 @@ export class Turntable {
     this.cur = st;
     this.left = this.o.leftCover();
     void this.painter.ensure(id).then(() => {
-      if (!st.gone) st.player?.load("all");
+      // sisanya menyusul setelah ayunan petunjuk, supaya ayunannya tidak berebut dengan pemuatan
+      if (!st.gone) st.player?.load(this.o.reduced || hinted.has(id) ? "all" : "near");
     });
     this.dirty = true;
   }
@@ -260,6 +261,8 @@ export class Turntable {
     if (!this.o.reduced && !player.touched && !this.drag && !hinted.has(st.id) && this.live && this.prev === null && player.canSwing()) {
       hinted.add(st.id);
       player.swingOnce(now + 450);
+    } else if (hinted.has(st.id) && !player.swinging) {
+      player.load("all");
     }
     return moving;
   }

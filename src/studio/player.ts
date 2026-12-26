@@ -134,7 +134,8 @@ export class SpinPlayer {
   /** Buka bingkai di sekitar sudut sekarang, didahulukan yang searah gerak, dan lepas yang sudah jauh. */
   private pump(): void {
     if (this.gone || this.painter.lost) return;
-    const dir = Math.sign(this.goal - this.pos);
+    // sebelum disentuh, sisi ayunan petunjuk yang didahulukan
+    const dir = Math.sign(this.goal - this.pos) || (this.touched ? 0 : Math.sign(swingReach(this.spin)));
     const score = (i: number) => {
       const d = i - this.pos;
       return Math.abs(d) * (d * dir < -0.5 ? 2 : 1);
@@ -234,8 +235,9 @@ export class SpinPlayer {
     this.seek(Math.round(this.land ?? this.goal) + by);
   }
 
-  /** Bingkai untuk ayunan petunjuk sudah siap. */
+  /** Bingkai untuk ayunan petunjuk sudah siap, dan tidak ada lagi yang sedang dibuka supaya ayunannya bersih. */
   canSwing(): boolean {
+    if (this.settled < this.limit || this.busy.size > 0) return false;
     const reach = swingReach(this.spin);
     for (let d = 0; d <= Math.abs(reach); d++) if (!this.tex[this.spin.home + Math.sign(reach) * d]) return false;
     return this.field !== null && !this.held && !this.away;
