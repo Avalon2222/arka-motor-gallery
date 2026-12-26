@@ -194,6 +194,34 @@ export function srgbToLinear(hex: string): [number, number, number] {
   return [ch((n >> 16) & 255), ch((n >> 8) & 255), ch(n & 255)];
 }
 
+/**
+ * Buka berkas gambar di luar utas utama. Elemen <img> baru didekode saat diunggah ke kartu grafis,
+ * dan itu menahan gerak layar sampai seratus milidetik lebih untuk foto besar.
+ */
+export async function openBlob(blob: Blob, options?: ImageBitmapOptions): Promise<ImageBitmap | HTMLImageElement> {
+  if (typeof createImageBitmap === "function") {
+    return options ? createImageBitmap(blob, options).catch(() => createImageBitmap(blob)) : createImageBitmap(blob);
+  }
+  const image = new Image();
+  image.src = URL.createObjectURL(blob);
+  try {
+    await image.decode();
+  } finally {
+    URL.revokeObjectURL(image.src);
+  }
+  return image;
+}
+
+async function openImage(url: string): Promise<ImageBitmap | HTMLImageElement> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${res.status} ${url}`);
+  return openBlob(await res.blob());
+}
+
+export function closeImage(image: ImageBitmap | HTMLImageElement): void {
+  if ("close" in image) image.close();
+}
+
 export class Painter {
   private gl: WebGLRenderingContext;
   private photo: Program;
@@ -271,8 +299,12 @@ export class Painter {
     const tex = into ?? gl.createTexture()!;
     const format = grey ? gl.LUMINANCE : gl.RGBA;
     gl.bindTexture(gl.TEXTURE_2D, tex);
+    if (into) {
+      // tekstur lama yang ukurannya sama cukup ditimpa, jauh lebih ringan daripada dibuat ulang
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, format, gl.UNSIGNED_BYTE, image);
+      return tex;
+    }
     gl.texImage2D(gl.TEXTURE_2D, 0, format, format, gl.UNSIGNED_BYTE, image);
-    if (into) return tex;
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
@@ -291,27 +323,20 @@ export class Painter {
     const entry: Tex = { img: null, map: null, dep: null, state: "loading" };
     this.tex.set(key, entry);
     const info = this.sources(key);
-    const load = (url?: string) =>
-      new Promise<HTMLImageElement | null>((done) => {
-        if (!url) return done(null);
-        const image = new Image();
-        image.decoding = "async";
-        image.onload = () => done(image);
-        image.onerror = () => done(null);
-        image.src = url;
-      });
+    const load = (url?: string) => (url ? openImage(url).catch(() => null) : Promise.resolve(null));
     return Promise.all([load(info.img), load(info.map), load(info.dep)]).then(([img, map, dep]) => {
       // kuncinya bisa sudah dilepas selagi gambarnya dimuat
-      if (this.tex.get(key) !== entry) return;
-      if (!img || this.lost) {
+      const kept = this.tex.get(key) === entry;
+      if (kept && img && !this.lost) {
+        entry.img = this.upload(img);
+        entry.map = map ? this.upload(map, true) : null;
+        entry.dep = dep ? this.upload(dep, true) : null;
+        entry.state = "ready";
+      } else if (kept) {
         entry.state = "error";
-        return;
       }
-      entry.img = this.upload(img);
-      entry.map = map ? this.upload(map, true) : null;
-      entry.dep = dep ? this.upload(dep, true) : null;
-      entry.state = "ready";
-      this.onReady(key);
+      for (const image of [img, map, dep]) if (image) closeImage(image);
+      if (entry.state === "ready") this.onReady(key);
     });
   }
 

@@ -6,7 +6,7 @@
  * medan gerak (gerak.webp), jadi mobil berputar sehalus layarnya.
  */
 import spinData from "../content/spin.json" with { type: "json" };
-import type { Painter, SpinDraw, SpinTex } from "../film/gl.ts";
+import { closeImage, openBlob, type Painter, type SpinDraw, type SpinTex } from "../film/gl.ts";
 import { GLIDE_S, SWING_MS, advance, landing, loadOrder, swingAt, swingReach, type SpinMeta } from "./view.ts";
 
 export const SPIN = spinData as unknown as Record<string, SpinMeta>;
@@ -14,7 +14,7 @@ export const SPIN = spinData as unknown as Record<string, SpinMeta>;
 /** Ukuran satu sel medan gerak. */
 const CELL = { w: 240, h: 135 };
 /** Bingkai yang disimpan terbuka sekaligus di kartu grafis, dan yang dibuka bersamaan. */
-const POOL = { full: 16, small: 11 };
+const POOL = { full: 24, small: 11 };
 const DECODES = 3;
 const FETCHES = 6;
 
@@ -41,6 +41,7 @@ export class SpinPlayer {
   private tex: (SpinTex | null)[];
   private spare: SpinTex[] = [];
   private busy = new Set<number>();
+  private opened: { i: number; a: ImageBitmap | HTMLImageElement; b: ImageBitmap | HTMLImageElement }[] = [];
   private field: WebGLTexture | null = null;
   private queue: number[];
   private fetching = 0;
@@ -121,9 +122,9 @@ export class SpinPlayer {
 
   private async loadField(): Promise<void> {
     try {
-      const image = await open(await this.get("gerak"), { colorSpaceConversion: "none", premultiplyAlpha: "none" });
+      const image = await openBlob(await this.get("gerak"), { colorSpaceConversion: "none", premultiplyAlpha: "none" });
       if (!this.gone && !this.painter.lost) this.field = this.painter.upload(image);
-      shut(image);
+      closeImage(image);
       this.changed = true;
     } catch {
       // tanpa medan gerak putarannya tetap jalan, hanya dibaurkan
@@ -166,17 +167,32 @@ export class SpinPlayer {
     try {
       const [frame, map] = this.blobs[i]!;
       const size: ImageBitmapOptions | undefined = this.o.small ? { resizeWidth: 1080, resizeHeight: 608, resizeQuality: "high" } : undefined;
-      const [a, b] = await Promise.all([open(frame, size), open(map)]);
-      if (!this.gone && !this.painter.lost) {
-        const into = this.spare.pop();
-        this.tex[i] = { img: this.painter.upload(a, false, into?.img), map: this.painter.upload(b, true, into?.map) };
-        this.changed = true;
+      const [a, b] = await Promise.all([openBlob(frame, size), openBlob(map)]);
+      if (!this.gone) {
+        this.opened.push({ i, a, b });
+        return;
       }
-      shut(a);
-      shut(b);
+      closeImage(a);
+      closeImage(b);
     } catch {
       this.blobs[i] = null;
+      this.busy.delete(i);
+      this.pump();
     }
+  }
+
+  /** Kirim paling banyak satu bingkai ke kartu grafis per langkah layar, supaya geraknya tidak tersendat. */
+  private send(): void {
+    const next = this.opened.shift();
+    if (!next) return;
+    const { i, a, b } = next;
+    if (!this.painter.lost) {
+      const into = this.spare.pop();
+      this.tex[i] = { img: this.painter.upload(a, false, into?.img), map: this.painter.upload(b, true, into?.map) };
+      this.changed = true;
+    }
+    closeImage(a);
+    closeImage(b);
     this.busy.delete(i);
     this.pump();
   }
@@ -236,6 +252,7 @@ export class SpinPlayer {
 
   /** Satu langkah gerak. Mengembalikan true bila gambarnya perlu digambar lagi. */
   step(now: number, dt: number): boolean {
+    this.send();
     let moving = this.changed;
     this.changed = false;
     if (this.swing !== null) {
@@ -308,28 +325,14 @@ export class SpinPlayer {
       this.painter.free(tex.map);
     }
     this.painter.free(this.field);
+    for (const { a, b } of this.opened) {
+      closeImage(a);
+      closeImage(b);
+    }
+    this.opened = [];
     this.tex.fill(null);
     this.blobs.fill(null);
     this.spare = [];
     this.field = null;
   }
-}
-
-/** Buka berkas gambar di luar utas utama; peramban lama memakai elemen gambar. */
-async function open(blob: Blob, options?: ImageBitmapOptions): Promise<ImageBitmap | HTMLImageElement> {
-  if (typeof createImageBitmap === "function") {
-    return options ? createImageBitmap(blob, options).catch(() => createImageBitmap(blob)) : createImageBitmap(blob);
-  }
-  const image = new Image();
-  image.src = URL.createObjectURL(blob);
-  try {
-    await image.decode();
-  } finally {
-    URL.revokeObjectURL(image.src);
-  }
-  return image;
-}
-
-function shut(image: ImageBitmap | HTMLImageElement): void {
-  if ("close" in image) image.close();
 }
